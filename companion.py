@@ -124,6 +124,7 @@ class Companion:
                 link.unlink()
             elif mode and mode!='Off':
                 shortcut.TargetPath=str(runtime)
+                shortcut.IconLocation=str(root/'PulseDeck.ico')+',0'
                 shortcut.WorkingDirectory=str(root)
                 shortcut.Arguments='"'+str(root/'launch.py')+'" --tray'+(' --hybrid' if mode.startswith('Auto') else '')
                 shortcut.Save()

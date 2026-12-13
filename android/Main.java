@@ -21,6 +21,7 @@ public class Main extends Activity {
     LinearLayout root,more,quick,floating;
     FrameLayout surface;
     int afterEdit=-1;
+    boolean renderWarning;
     final DeckMath.StudioPage studioPage=new DeckMath.StudioPage();
     Board grid;
     final java.util.ArrayDeque<Integer> trail=new java.util.ArrayDeque<>();
@@ -167,7 +168,7 @@ public class Main extends Activity {
         LinearLayout.LayoutParams field=new LinearLayout.LayoutParams(-1,dp(54));
         field.setMargins(0,dp(6),0,dp(12));usb.addView(input,field);
         usb.addView(button("Connect by cable",()->connect(new JSONArray().put("http://127.0.0.1:8766").put(input.getText().toString().trim()).put("").toString())),-1,dp(56));
-        Button updatesButton=button("Check for updates",()->updates.check(true));
+        Button updatesButton=button("Check for Updates",()->updates.check(true));
         paint(updatesButton,ink);updatesButton.setTextColor(lime);root.addView(updatesButton,-1,dp(48));
     }
     void connect(String code){
@@ -177,7 +178,7 @@ public class Main extends Activity {
     long totalMs,peakMs,samples,errors;
     void showController(Link current){
         totalMs=peakMs=samples=errors=0;
-        readAlerts.clear();lastVolume.clear();fileTarget=null;link=current;afterEdit=-1;page();
+        renderWarning=false;readAlerts.clear();lastVolume.clear();fileTarget=null;link=current;afterEdit=-1;page();
         link.preferWifi=Identity.prefs(this).getBoolean(QuickDock.key(this)+".wifi",false);
         LinearLayout top=row();
         TextView brand=text("Pulse",15);
@@ -270,7 +271,7 @@ public class Main extends Activity {
                         dashboard.images=media.optJSONObject("assets");
                     }
                     samples++;totalMs+=ms;peakMs=Math.max(peakMs,ms);
-                    if(state==null&&!"2.5.1".equals(response.optString("version")))
+                    if(state==null&&!"2.5.2".equals(response.optString("version")))
                         Toast.makeText(this,"PC and Android versions differ. Update both to the same release.",Toast.LENGTH_LONG).show();
                     state=response;dashboard.sample(response);refresh();
                     if(response.has("notice"))Toast.makeText(this,response.optString("notice"),Toast.LENGTH_LONG).show();
@@ -279,7 +280,7 @@ public class Main extends Activity {
                 ui.post(()->{
                     if(current!=link)return;
                     busy=false;
-                    if((state==null&&(current.device.isEmpty()||retries>=3||!(e instanceof java.io.IOException)||String.valueOf(e.getMessage()).startsWith("PC response")))||e instanceof javax.net.ssl.SSLHandshakeException||"PC response 401".equals(e.getMessage())){
+                    if((state==null&&(current.device.isEmpty()||!(e instanceof java.io.IOException)||String.valueOf(e.getMessage()).startsWith("PC response")))||e instanceof javax.net.ssl.SSLHandshakeException||("PC response 401".equals(e.getMessage())&&(current.device.isEmpty()||action.equals("state")))){
                         home("Check the PC and pair again.");return;
                     }
                     if(e.getMessage()!=null&&e.getMessage().startsWith("PC response")){
@@ -314,7 +315,7 @@ public class Main extends Activity {
         try{
             status.setText((state.optBoolean("demo")?"Demo":link.route())+" · "+Board.battery(this));
             boolean localPage=pendingPage>=0||afterEdit>=0;
-            if(revision==-1&&pendingPage==-1){LayoutPrefs.apply(this);QuickDock.startup(this);}
+            if(revision==-1&&!renderWarning&&pendingPage==-1){LayoutPrefs.apply(this);QuickDock.startup(this);}
             if(afterEdit>=0&&state.optInt("revision")!=revision){profile=afterEdit;afterEdit=-1;trail.clear();}
             if(pendingPage==0||pendingPage==1){profile=pendingPage;automatic=false;pendingPage=-1;}
             if(automatic){
@@ -338,7 +339,7 @@ public class Main extends Activity {
                 dialColor=accent;auto.setSelected(automatic);paint(work,profile==0?accent:panel);paint(writing,profile==1?accent:panel);paint(auto,automatic?accent:panel);
             }
             if(shown!=profile||revision!=state.getInt("revision")){
-                shown=profile;revision=state.getInt("revision");grid.removeAllViews();
+                grid.removeAllViews();
                 dashboard.start(design,pages);
                 JSONArray items=state.getJSONArray("layouts").getJSONArray(profile);
                 JSONArray styles=design.getJSONArray("tiles").getJSONArray(profile);
@@ -354,18 +355,39 @@ public class Main extends Activity {
                 else{grid.animate().cancel();grid.setAlpha(1f);}
                 for(int i=0;i<items.length();i++){
                     JSONObject t=styles.getJSONObject(i);
-                    View v=java.util.Arrays.asList("App audio","Fader","Master dial").contains(t.optString("kind"))?new Board.Knob(this,t):dashboard.build(t,items.getString(i),pages);
+                    int before=dashboard.meters.size();
+                    View v;
+                    try{
+                        v=java.util.Arrays.asList("App audio","Fader","Master dial").contains(t.optString("kind"))?new Board.Knob(this,t):dashboard.build(t,items.getString(i),pages);
+                    }catch(Exception error){
+                        dashboard.meters.subList(before,dashboard.meters.size()).clear();
+                        v=text("Widget unavailable",13);
+                        android.util.Log.w("PulseDeck","Unable to render tile "+i,error);
+                    }
                     v.setTag(t.getJSONArray("rect"));grid.addView(v);
                 }
+                shown=profile;revision=state.getInt("revision");
             }
-            for(Runnable update:dashboard.meters)update.run();
+            for(Runnable update:dashboard.meters){
+                try{update.run();}
+                catch(RuntimeException error){android.util.Log.w("PulseDeck","Widget reading unavailable",error);}
+            }
             if(!tracking){
                 int level=state.optInt("volume",0);slider.setProgress(level,!eco());dial.move(level);
                 volume.setText(state.isNull("volume")?"—":state.optBoolean("muted")?"Muted":level+"%");
             }
             JSONObject m=state.getJSONObject("metrics");
             stats.setText("CPU "+m.getInt("cpu")+"%    ·    RAM "+m.getInt("ram")+"%    ·    GPU "+(m.isNull("gpu")?"—":m.getInt("gpu")+"%"));
-        }catch(Exception e){home("Use Pulse Deck 2.5.1 on your PC.");}
+            renderWarning=false;
+        }catch(Exception e){
+            // A failed view update is independent of pairing. Retry with a full snapshot.
+            shown=-1;revision=-1;
+            if(!renderWarning){
+                android.util.Log.w("PulseDeck","Dashboard render failed",e);
+                Toast.makeText(this,"Refreshing dashboard…",Toast.LENGTH_SHORT).show();
+                renderWarning=true;
+            }
+        }
     }
     SeekBar.OnSeekBarChangeListener listener(String name){
         return new SeekBar.OnSeekBarChangeListener(){

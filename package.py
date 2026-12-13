@@ -19,6 +19,8 @@ for path in src.iterdir():
     if (path.name=='UPDATES.md' or path.suffix in ('.html','.py','.txt','.json')) and path.name not in ('test_backend.py','test_updates.py','package.py','make_offline.py','pack_sdk.py'):
         copy2(path, bundle)
 copytree(src / 'plugins', bundle / 'plugins', dirs_exist_ok=True)
+copy2(src/'PulseDeck.ico',bundle)
+subprocess.run(['makensis','-V2','-NOCD',str(src / 'launcher.nsi')], check=True)
 with open('remove.nsh', 'w') as script:
     for path in sorted(bundle.rglob('*'),reverse=True):
         target = str(path.relative_to(bundle)).replace('/', chr(92)).replace('$','$$')

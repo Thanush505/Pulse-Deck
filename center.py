@@ -25,7 +25,7 @@ def template():
         (117,0x80,14,194,104,22,'Open user guide'),
         (2,0x80,202,194,82,22,'Close')]
     out=bytearray(struct.pack('<IIHhhhhHH',0x80c808c0,0,len(items),0,0,298,229,0,0))
-    out+=wide('Pulse Deck 2.5.1')+struct.pack('<H',10)+wide('Segoe UI')
+    out+=wide('Pulse Deck 2.5.2')+struct.pack('<H',10)+wide('Segoe UI')
     for n,kind,x,y,w,h,label in items:
         out+=bytes((-len(out))%4)
         flags=0x50000000|(0x10000 if kind==0x80 else 0)
@@ -37,10 +37,15 @@ def show(status,editor,details,quick):
     if not _lock.acquire(False):
         return
     def worker():
+        icons=[]
         try:
             from ctypes import wintypes as w
             user=ctypes.windll.user32
             proc=ctypes.WINFUNCTYPE(ctypes.c_ssize_t,w.HWND,w.UINT,w.WPARAM,w.LPARAM)
+            user.LoadImageW.argtypes=[w.HANDLE,w.LPCWSTR,w.UINT,ctypes.c_int,ctypes.c_int,w.UINT]
+            user.LoadImageW.restype=w.HANDLE
+            user.SendMessageW.argtypes=[w.HWND,w.UINT,w.WPARAM,w.LPARAM]
+            user.DestroyIcon.argtypes=[w.HANDLE]
             user.EndDialog.argtypes=[w.HWND,ctypes.c_ssize_t]
             user.SetDlgItemTextW.argtypes=[w.HWND,ctypes.c_int,w.LPCWSTR]
             user.SetTimer.argtypes=[w.HWND,ctypes.c_size_t,w.UINT,ctypes.c_void_p]
@@ -50,6 +55,12 @@ def show(status,editor,details,quick):
                     if msg in (272,275):
                         if msg==272:
                             user.SetTimer(hwnd,1,2000,None)
+                            for kind,metric in ((0,49),(1,11)):
+                                size=user.GetSystemMetrics(metric)
+                                icon=user.LoadImageW(None,str(Path(__file__).with_name("PulseDeck.ico")),1,size,size,0x10)
+                                if icon:
+                                    icons.append(icon)
+                                    user.SendMessageW(hwnd,0x80,kind,icon)
                         user.SetDlgItemTextW(hwnd,101,status())
                         return 1
                     if msg==16 or (msg==273 and (wp&65535)==2):
@@ -78,5 +89,7 @@ def show(status,editor,details,quick):
             if dialog(None,buf,None,handler,0)==-1:
                 editor()
         finally:
+            for icon in icons:
+                user.DestroyIcon(icon)
             _lock.release()
     threading.Thread(target=worker,daemon=True).start()

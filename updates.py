@@ -16,7 +16,7 @@ from desk import VERSION, PUBLIC
 REPO = 'Thanush505/Pulse-Deck'
 LATEST = f'https://api.github.com/repos/{REPO}/releases/latest'
 INTERVAL = 6 * 3600
-HOSTS = {'api.github.com','github.com','release-assets.githubusercontent.com','objects.githubusercontent.com'}
+HOSTS = {'api.github.com','github.com','release-assets.githubusercontent.com','objects.githubusercontent.com','raw.githubusercontent.com'}
 
 
 def number(version):
@@ -43,7 +43,7 @@ def verify(data,version,public=PUBLIC):
     return info['files']
 
 
-async def fetch(url,limit):
+async def fetch(url,limit,progress=None):
     timeout=aiohttp.ClientTimeout(total=90 if limit>1000000 else 12)
     async with aiohttp.ClientSession(timeout=timeout,headers={'User-Agent':'PulseDeck/'+VERSION}) as session:
         for _ in range(4):
@@ -63,6 +63,8 @@ async def fetch(url,limit):
                     if len(result)+len(chunk)>limit:
                         raise ValueError()
                     result.extend(chunk)
+                    if progress:
+                        progress(len(result),r.content_length or 0)
                 return bytes(result)
     raise ValueError()
 
@@ -74,17 +76,23 @@ class Updates:
         self.release=None
         self.checked=None
         self.downloading=False
+        self.progress={}
+
+    def report(self,received,total):
+        self.progress=dict(received=received,total=total)
 
     async def check(self,force=False):
         async with self.lock:
-            if self.checked is not None and time.monotonic()-self.checked < (10 if force else INTERVAL):
+            if not force and self.checked is not None and time.monotonic()-self.checked < INTERVAL:
                 return self.status
             try:
                 self.status=await self.latest()
             except Exception:
                 self.release=None
                 self.status={'message':'Could not verify a complete GitHub release. Check your connection or try again later.'}
-            self.checked=time.monotonic()
+                self.checked=None
+            else:
+                self.checked=time.monotonic()
             return self.status
 
     async def latest(self):
@@ -97,16 +105,18 @@ class Updates:
             raise ValueError()
         tag=doc['tag_name']
         version=tag.removeprefix('v')
+        metadata=dict(latest=version,notes=str(doc.get('body') or ''))
         if number(version)<=number(VERSION):
-            return {'message':'No newer stable version. Installed '+VERSION+'.'}
+            return dict(metadata,message='No newer stable version. Installed '+VERSION+'.')
         names={a['name'] for a in doc['assets'] if a.get('state')=='uploaded'}
         base='PulseDeck-'+version
-        if not all(base+s in names for s in ('-release.json','.apk','-Setup.exe')):
-            raise ValueError()
-        url=f'https://github.com/{REPO}/releases/download/{tag}/'
+        if all(base+s in names for s in ('-release.json','.apk','-Setup.exe')):
+            url=f'https://github.com/{REPO}/releases/download/{tag}/'
+        else:
+            url=f'https://raw.githubusercontent.com/{REPO}/refs/heads/downloads/v{version}/'
         files=verify(await fetch(url+base+'-release.json',32000),version)
         self.release=(version,url,files)
-        return dict(version=version,message='Verified release '+version+' is available for Windows and Android.')
+        return dict(metadata,version=version,message='Verified release '+version+' is available for Windows and Android.')
 
     async def download(self,version,target):
         if self.downloading or not self.release or version!=self.release[0]:
@@ -115,7 +125,8 @@ class Updates:
         name='PulseDeck-'+version+{'windows':'-Setup.exe','android':'.apk'}[target]
         self.downloading=True
         try:
-            raw=await fetch(url+name,200000000 if target=='windows' else 32000000)
+            self.report(0,0)
+            raw=await fetch(url+name,200000000 if target=='windows' else 32000000,self.report)
             if not raw or hashlib.sha256(raw).hexdigest()!=files[name]:
                 raise ValueError()
             return name,raw
@@ -129,7 +140,7 @@ class Updates:
             version=status.get('version')
             if version and version!=notified:
                 try:
-                    icon.notify('Open Studio → Check release to update both devices.', 'Pulse Deck '+version+' available')
+                    icon.notify('Open Studio → Check for Updates to update both devices.', 'Pulse Deck '+version+' available')
                     notified=version
                 except Exception:
                     pass

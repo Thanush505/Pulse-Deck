@@ -64,8 +64,8 @@ final class Features {
         JSONObject m=h.state.optJSONObject("playing");
         String encoded=m==null?"":m.optString("cover");
         b.setMaxLines(2);b.setText(m==null?"No playback":m.optString("title","No playback")+"\n"+m.optString("artist"));
-        if(encoded.equals(b.getTag(android.R.id.icon)))return;
-        b.setTag(android.R.id.icon,encoded);
+        if(encoded.equals(b.getTag(R.id.pulse_cover)))return;
+        b.setTag(R.id.pulse_cover,encoded);
         b.setCompoundDrawables(null,null,null,null);
         if(encoded.isEmpty())return;
         byte[] raw=Base64.decode(encoded,Base64.DEFAULT);

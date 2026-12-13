@@ -18,9 +18,11 @@ class UpdateTests(unittest.IsolatedAsyncioTestCase):
         self.info=dict(tag_name='v99.10',draft=False,prerelease=False,
                        assets=[dict(name=k,state='uploaded') for k in self.assets])
 
-    async def fake(self,url,limit):
+    async def fake(self,url,limit,progress=None):
         if url==updates.LATEST:
             return json.dumps(self.info).encode()
+        if progress:
+            progress(3,7)
         return self.assets[url.rsplit('/',1)[1]]
 
     async def test_downloads_and_tampering(self):
@@ -34,6 +36,15 @@ class UpdateTests(unittest.IsolatedAsyncioTestCase):
                     await self.client.download('99.10',target)
             with self.assertRaises(ValueError):
                 await self.client.download('2.1','android')
+
+    async def test_download_branch(self):
+        self.info.update(assets=[],body='Release notes')
+        with patch('updates.fetch',self.fake),patch('updates.verify',return_value=self.hashes):
+            status=await self.client.check()
+            self.assertEqual(status['notes'],'Release notes')
+            self.assertEqual(self.client.release[1],'https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v99.10/')
+            self.assertEqual((await self.client.download('99.10','android'))[1],b'android')
+            self.assertEqual(self.client.progress,dict(received=3,total=7))
 
     async def test_no_release_and_cooldown(self):
         with patch('updates.fetch',return_value=None) as read:

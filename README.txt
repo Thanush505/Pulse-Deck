@@ -1,4 +1,15 @@
-PULSE DECK 2.5.1    |    WINDOWS x64 + ANDROID 9 OR NEWER
+PULSE DECK 2.5.2    |    WINDOWS x64 + ANDROID 9 OR NEWER
+
+NEW IN 2.5.2
+
+For this upgrade, manually install both packages over 2.5 or 2.5.1.
+Export any draft first and quit Pulse from the tray. Keep Android app data.
+Starting in 2.5.2, Check for Updates accepts stable GitHub releases with
+attached files or a matching downloads branch on raw.githubusercontent.com.
+Use Update Now to download a package verified against its signed manifest.
+Open the saved file to approve installation. Windows has no Authenticode
+signature and the APK uses the same development certificate as 2.5.1.
+Android isolates media widget failures from the active connection.
 
 DASHBOARD SYNC IN 2.5.1
 
@@ -20,13 +31,13 @@ a direct cable connection. Your saved dashboard format is unchanged.
 
 Upgrade both devices together. Export your dashboard and quit Pulse
 from the Windows tray. Back up %LOCALAPPDATA%\PulseDeck\pulse.sqlite3.
-Install over 2.4 or 2.5 on Windows and Android. If upgrading from Windows 2.3,
+Install over 2.4, 2.5 or 2.5.1 on Windows and Android. If upgrading from Windows 2.3,
 uninstall that version first. Keep your Android app data.
 
 UPDATE CHECKS   |   INTRODUCED IN 2.4
 
 Windows checks GitHub on launch and about every six hours while running.
-In Studio use Check release > Check GitHub now. Windows can download
+In Studio use Check for Updates. Windows can download
 both verified packages. Quit Pulse from the tray before running Setup.
 On Android use Check for updates from the pairing screen or Settings.
 The phone checks independently when opened and about every six hours
@@ -341,7 +352,7 @@ PC service clears the timer.
 RELEASE NOTICES
 While visible, installed Studio checks %USERPROFILE%\Downloads at launch
 and every five minutes for PulseDeck-*-release.json files. A valid newer
-signed manifest highlights Check release. Use it to verify the matching
+signed manifest highlights Check for Updates. Use it to verify the matching
 package before installing. Online checks for signed stable GitHub releases
 are configured. Android also reports mismatched PC and phone versions.
 
@@ -691,16 +702,16 @@ the other link on a failed status read. If a command fails during a switch, chec
 the PC before tapping again. The app does not retry actions. Without ADB,
 use Wi-Fi or USB tethering. Only enable debugging on a trusted computer.
 
-STUDIO 2.5.1
+STUDIO 2.5.2
 Export your current dashboard before trying one of five templates.
 Review the draft and use Save to PC. Search the icon library by name
 or category when editing a tile. Symbol appearance depends on device fonts.
-Check release accepts a signed release JSON and a downloaded installer
+Check for Updates accepts a signed release JSON and a downloaded installer
 or APK. Keep the original filename. Verification runs locally. It checks
 the signature and package hash. The local verifier does not download
 or install updates. Install verified packages manually.
 Restore Studio-Pro.json to try a light dashboard. Export your current
-layout first. Studio accepts backups from 0.5 through 2.5.1. New backups
+layout first. Studio accepts backups from 0.5 through 2.5.2. New backups
 include shortcuts and the list of enabled packs. Review imported actions
 before saving. Use Save to PC to publish edits.
 

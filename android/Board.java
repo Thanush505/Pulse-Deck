@@ -110,7 +110,10 @@ final class Board extends ViewGroup {
             radius=host.dp(tile.optInt("radius",16));surface=Color.parseColor(tile.optString("color"));
             setContentDescription(title+" volume");
             host.dashboard.meters.add(()->{
-                if(!dragging){move(master?host.state.optInt("volume",-1):host.state.optJSONObject("mixer").optInt(app,-1));}
+                if(!dragging){
+                    JSONObject mixer=host.state.optJSONObject("mixer");
+                    move(master?host.state.optInt("volume",-1):mixer==null?-1:mixer.optInt(app,-1));
+                }
             });
         }
         protected void onDetachedFromWindow(){

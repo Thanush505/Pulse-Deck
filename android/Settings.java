@@ -35,7 +35,7 @@ final class Settings {
         LinearLayout box=h.box(1);ScrollView view=new ScrollView(h);view.addView(box);
         String version=h.state==null?"…":h.state.optString("version","older");
         box.addView(h.text(link.route()+" · "+link.latency+" ms · "+(link.secure()?"TLS pinned":"Local bridge")+
-            "\n"+(h.automatic&&h.state!=null?"Auto · "+h.state.optString("autoReason","")+"\n":"")+link.active+"\nAndroid 2.5.1 · PC "+version+"\nRetries "+h.retries+
+            "\n"+(h.automatic&&h.state!=null?"Auto · "+h.state.optString("autoReason","")+"\n":"")+link.active+"\nAndroid 2.5.2 · PC "+version+"\nRetries "+h.retries+
             "\nDashboard · "+h.samples+" responses · "+h.errors+" retries"+
             (h.samples>0?"\nMean "+h.totalMs/h.samples+" ms · Peak "+h.peakMs+" ms":""),14));
         LinearLayout tools=h.box(0);box.addView(tools,-1,-2);
@@ -47,7 +47,7 @@ final class Settings {
         box.addView(h.button("Notification center",()->Features.alerts(h)),-1,h.dp(52));
         box.addView(h.button("Virtual desktops",()->Insights.desktops(h)),-1,h.dp(52));
         box.addView(h.button("Performance history",()->Insights.show(h,"CPU")),-1,h.dp(52));
-        box.addView(h.button("Check for updates",()->h.updates.check(true)),-1,h.dp(52));
+        box.addView(h.button("Check for Updates",()->h.updates.check(true)),-1,h.dp(52));
         box.addView(h.button("Startup & connection",()->QuickDock.setup(h)),-1,h.dp(52));
         box.addView(h.button("Arrange current page",()->Arrange.open(h)),-1,h.dp(52));
         CheckBox fallback=new CheckBox(h);fallback.setText("Auto · return to Work for unmatched apps");

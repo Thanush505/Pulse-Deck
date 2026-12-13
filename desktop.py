@@ -40,12 +40,9 @@ def tray(details, editor, stop, quick, status):
     import center
     import ctypes
     import pystray
-    from PIL import Image, ImageDraw
-    icon = Image.new('RGB', (64, 64), '#16171c')
-    draw = ImageDraw.Draw(icon)
-    for x in (8, 35):
-        for y in (8, 35):
-            draw.rounded_rectangle((x, y, x+21, y+21), 5, fill='#cffb78' if x == y else '#b4b2ff')
+    from PIL import Image
+    with Image.open(Path(__file__).with_name("PulseDeck.ico")) as source:
+        icon = source.ico.getimage((64,64)).convert("RGBA")
     def show():
         ctypes.windll.user32.MessageBoxW(None, details(), 'Pulse Deck', 0)
     def control():

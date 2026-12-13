@@ -8,6 +8,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 os.chdir(Path(__file__).resolve().parent)
 try:
+    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('PulseDeck.Windows')
     runpy.run_module('deck', run_name='__main__')
 except Exception as error:
     ctypes.windll.user32.MessageBoxW(None, str(error) +

@@ -1,5 +1,7 @@
 Unicode True
-Name "Pulse Deck 2.5.1"
+Icon "bundle\PulseDeck.ico"
+UninstallIcon "bundle\PulseDeck.ico"
+Name "Pulse Deck 2.5.2"
 OutFile "PulseDeck-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Pulse Deck"
 RequestExecutionLevel user
@@ -15,20 +17,23 @@ Section "Pulse Deck"
  File /r "bundle\*"
  WriteUninstaller "$INSTDIR\Uninstall.exe"
  CreateDirectory "$SMPROGRAMS\Pulse Deck"
- CreateShortcut "$SMPROGRAMS\Pulse Deck\Pulse Deck.lnk" "$INSTDIR\runtime\pythonw.exe" '"$INSTDIR\launch.py"'
- CreateShortcut "$SMPROGRAMS\Pulse Deck\Auto USB + Wi-Fi.lnk" "$INSTDIR\runtime\pythonw.exe" '"$INSTDIR\launch.py" --hybrid'
- CreateShortcut "$SMPROGRAMS\Pulse Deck\Direct USB.lnk" "$INSTDIR\runtime\pythonw.exe" '"$INSTDIR\launch.py" --usb'
- CreateShortcut "$SMPROGRAMS\Pulse Deck\Instructions.lnk" "$INSTDIR\README.txt"
- CreateShortcut "$SMPROGRAMS\Pulse Deck\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseDeck" "DisplayName" "Pulse Deck 2.5.1"
+ CreateShortcut "$SMPROGRAMS\Pulse Deck\Pulse Deck.lnk" "$INSTDIR\PulseDeck.exe" "" "$INSTDIR\PulseDeck.ico"
+ CreateShortcut "$DESKTOP\Pulse Deck.lnk" "$INSTDIR\PulseDeck.exe" "" "$INSTDIR\PulseDeck.ico"
+ CreateShortcut "$SMPROGRAMS\Pulse Deck\Auto USB + Wi-Fi.lnk" "$INSTDIR\PulseDeck.exe" "--hybrid" "$INSTDIR\PulseDeck.ico"
+ CreateShortcut "$SMPROGRAMS\Pulse Deck\Direct USB.lnk" "$INSTDIR\PulseDeck.exe" "--usb" "$INSTDIR\PulseDeck.ico"
+ CreateShortcut "$SMPROGRAMS\Pulse Deck\Instructions.lnk" "$INSTDIR\README.txt" "" "$INSTDIR\PulseDeck.ico"
+ CreateShortcut "$SMPROGRAMS\Pulse Deck\Uninstall.lnk" "$INSTDIR\Uninstall.exe" "" "$INSTDIR\PulseDeck.ico"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseDeck" "DisplayIcon" "$INSTDIR\PulseDeck.exe"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseDeck" "DisplayName" "Pulse Deck 2.5.2"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseDeck" "UninstallString" '"$INSTDIR\Uninstall.exe"'
- Exec '"$INSTDIR\runtime\pythonw.exe" "$INSTDIR\launch.py"'
+ Exec '"$INSTDIR\PulseDeck.exe"'
 SectionEnd
 Section /o "Start Pulse in the tray when I sign in"
- CreateShortcut "$SMSTARTUP\Pulse Deck.lnk" "$INSTDIR\runtime\pythonw.exe" '"$INSTDIR\launch.py" --tray'
+ CreateShortcut "$SMSTARTUP\Pulse Deck.lnk" "$INSTDIR\runtime\pythonw.exe" '"$INSTDIR\launch.py" --tray' "$INSTDIR\PulseDeck.ico"
 SectionEnd
 Section "Uninstall"
  Delete "$SMSTARTUP\Pulse Deck.lnk"
+ Delete "$DESKTOP\Pulse Deck.lnk"
  !include "remove.nsh"
  Delete "$SMPROGRAMS\Pulse Deck\Pulse Deck.lnk"
  Delete "$SMPROGRAMS\Pulse Deck\Auto USB + Wi-Fi.lnk"

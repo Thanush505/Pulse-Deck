@@ -67,7 +67,9 @@ class Studio:
             if not isinstance(payload, dict):
                 raise ValueError()
             if set(payload)=={'github'}:
-                if payload['github']=='status':
+                if payload['github']=='progress':
+                    result=self.updates.progress
+                elif payload['github']=='status':
                     result=self.updates.status
                 elif payload['github']=='check':
                     result=await self.updates.check(force=True)
@@ -89,7 +91,7 @@ class Studio:
                 if self.current_pin!=self.service.backend.pin:
                     self.refresh_codes()
                 self.service.changed.set() if payload['devices'].get('op','list')!='list' else None
-                return web.json_response(dict(result,mode=self.service.mode,version='2.5.1',
+                return web.json_response(dict(result,mode=self.service.mode,version='2.5.2',
                     bridge=self.service.bridge.status if self.service.bridge else 'Off',
                     streams=len(self.service.clients),addresses=self.addresses,
                     fingerprint=self.fingerprint),headers={'Cache-Control':'no-store'})

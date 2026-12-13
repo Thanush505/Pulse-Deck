@@ -1,0 +1,4 @@
+<resources>
+    <!-- The unkeyed tag holds the grid rectangle. Framework keys reject app data. -->
+    <item name="pulse_cover" type="id"/>
+</resources>

@@ -14,7 +14,8 @@ python tools/sign_release.py --key /private/release.pem --folder /path/to/releas
 ```
 
 5. Check both files against the generated manifest in Studio. Create a draft in Thanush505/Pulse-Deck, tag it `v2.5` and attach both packages and `PulseDeck-2.5-release.json`. Publish as the latest stable release only after testing. Do not replace published assets in place. Use a higher version for corrections.
-6. On a previous updater-enabled build, choose **Check GitHub now** in Studio and **Check for updates** on Android. Confirm the new version, download both packages, and verify pairing and dashboard persistence after user-approved installation.
+   Starting with 2.5.2, if any attachment is missing, publish the entire signed trio at the root of the same repository's `downloads/v2.5.2` branch (replace the version for each release). Publish that branch before marking the GitHub release latest. A bad signature or hash always stops verification. Versions through 2.5.1 require a manual upgrade when attachments are missing.
+6. On a previous updater-enabled build, choose **Check for Updates** in Studio and **Check for updates** on Android. Confirm the new version, download both packages, and verify pairing and dashboard persistence after user-approved installation.
 
 ## Trust and recovery
 

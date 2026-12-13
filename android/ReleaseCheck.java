@@ -8,7 +8,7 @@ import java.util.Arrays;
 import java.util.Base64;
 
 final class ReleaseCheck {
-    static final String VERSION="2.5.1";
+    static final String VERSION="2.5.2";
     static final String PUBLIC="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkdAKKnDXpagaXsrjQ0j+5L6fD4GBYG58aBjhpg6sKHJ6Zo+xN8FUHoCSRSVYnS4uiIojR+YUJjRU8UWhbz1ILw==";
     static long number(String version){
         if(!version.matches("[0-9]{1,4}[.][0-9]{1,4}([.][0-9]{1,4})?"))throw new IllegalArgumentException();
