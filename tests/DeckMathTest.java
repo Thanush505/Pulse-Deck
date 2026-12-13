@@ -1,6 +1,13 @@
 package app.pulsedeck.control;
 public class DeckMathTest {
     public static void main(String[] args){
+        DeckMath.StudioPage sync=new DeckMath.StudioPage();
+        assert sync.take("save",3,6,false)==3;
+        assert sync.take("save",3,6,false)==-1;
+        assert sync.take("tab",5,6,true)==-1;
+        assert sync.take("tab",5,6,false)==-1;
+        assert sync.take("bad",6,6,false)==-1;
+        assert sync.take("next",0,6,false)==0;
         for(int n=0;n<=100;n++){
             assert DeckMath.fader(110-n,10,110)==n;
             double theta=Math.toRadians(135+n*2.7);

@@ -34,6 +34,7 @@ DEFAULTS = [
 class Backend:
     def __init__(self, path, demo=False, clock=time.monotonic):
         self.clock = clock
+        self.studio_event = None
         self.timer=desk.Countdown(clock)
         self.controls = Controls(demo)
         self.base = Packs()
@@ -206,6 +207,16 @@ class Backend:
 
     def edit(self, payload):
         status = 200
+        if 'studioPage' in payload:
+            page = payload['studioPage']
+            if type(page) is not int or not 0 <= page < len(payload.get('design', self.design)['pages']):
+                raise ValueError()
+            if set(payload) == {'revision', 'studioPage'}:
+                revision = self.snapshot()['revision']
+                if type(payload['revision']) is not int or payload['revision'] != revision:
+                    return 409, dict(revision=revision)
+                self.studio_event = (secrets.token_hex(12), page, self.clock()+60)
+                return 200, dict(revision=revision)
         if payload:
             style = payload['design']
             validate(style)
@@ -234,6 +245,8 @@ class Backend:
             if not all(re.fullmatch('#[0-9a-fA-F]{6}', color) for color in colors):
                 raise ValueError()
             status, _ = self.save(json.dumps(payload), packs, style)
+            if status == 200 and 'studioPage' in payload and not payload.get('preview'):
+                self.studio_event = (secrets.token_hex(12), page, self.clock()+60)
         return status, dict(self.snapshot(), design=self.design, base=self.base.names, catalog=catalog.CATALOG, channels=list(self.mixer.read()),
                             steps=[a for a in self.base.names if a not in self.base.macros])
 
@@ -284,6 +297,7 @@ class Backend:
             if updated and design is not None:
                 self.db.execute('INSERT OR REPLACE INTO design VALUES(1,?)', (json.dumps(design),))
         if updated:
+            self.studio_event=None
             self.cached=None
         if updated and design is not None:
             self.design, self.packs = design, packs
@@ -412,7 +426,7 @@ class Backend:
         if transport:
             live.update(last=now,route=transport)
         if route=='/ping':
-            return 200,dict(version='2.5',hybrid=self.hybrid,trusted=bool(live['device']))
+            return 200,dict(version='2.5.1',hybrid=self.hybrid,trusted=bool(live['device']))
         if route=='/remember':
             try:
                 return self.devices.register(token,body)
@@ -501,7 +515,7 @@ class Backend:
                 state['alertIds']=self.alert_ids
                 if any(t['kind']=='Now playing' for row in self.design['tiles'] for t in row):
                     state['playing']=self.playback.read()
-                state.update(countdown=self.timer.state(),version='2.5',hybrid=self.hybrid,agenda=self.planner.items(),localTime=datetime.now().isoformat(timespec='minutes'))
+                state.update(countdown=self.timer.state(),version='2.5.1',hybrid=self.hybrid,agenda=self.planner.items(),localTime=datetime.now().isoformat(timespec='minutes'))
                 metrics=dict(self.monitor.sample(),mic=self.mic.sample())
                 reason='App rule' if profile is not None else 'No match'
                 if profile is None and self.design['triggers']:
@@ -512,6 +526,8 @@ class Backend:
                 elif reason=='No match' and profile==0:
                     reason='Default'
                 state.update(autoReason=reason,metrics=metrics, mixer=self.mixer.read(), autoProfile=profile)
+                if self.studio_event and self.clock()<self.studio_event[2]:
+                    state.update(studioEvent=self.studio_event[0],studioPage=self.studio_event[1])
                 return 200, state | self.snapshot()
         except (ValueError, RecursionError):
             return 400, dict(error='Invalid action or layout')

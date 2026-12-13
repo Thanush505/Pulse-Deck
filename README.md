@@ -2,13 +2,21 @@
 
 Turn an Android phone or tablet into a customizable control panel for a Windows PC. Build a dashboard in Studio, pair the phone, then use touch controls to run shortcuts, adjust app volume, or switch virtual desktops.
 
-**v2.5** · Windows x64 · Android 9+ · Wi-Fi and USB
+**v2.5.1** · Windows x64 · Android 9+ · Wi-Fi and USB
 
-[Complete kit](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/de727192f088d5bdb802cd4c7cee36555c8263e3/PulseDeck-2.5-Kit.zip) · [Windows installer](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/de727192f088d5bdb802cd4c7cee36555c8263e3/PulseDeck-2.5-Setup.exe) · [Android APK](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/de727192f088d5bdb802cd4c7cee36555c8263e3/PulseDeck-2.5.apk) · [Release notes](https://github.com/Thanush505/Pulse-Deck/releases/tag/v2.5)
+[Windows installer](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/0aea2afd5ed749e0b65a3a1bfb14e5ca6f3961b1/PulseDeck-2.5.1-Setup.exe) · [Android APK](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/0aea2afd5ed749e0b65a3a1bfb14e5ca6f3961b1/PulseDeck-2.5.1.apk) · [Complete kit](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/0aea2afd5ed749e0b65a3a1bfb14e5ca6f3961b1/PulseDeck-2.5.1-Kit.zip) · [Release notes](https://github.com/Thanush505/Pulse-Deck/releases/tag/v2.5.1)
 
-**Manual upgrade required for v2.5.** Use the links above. The in-app updater requires attached release assets. These packages are hosted on the GitHub downloads branch. Export your dashboard, quit Pulse Deck from the Windows tray, and install both packages over v2.4. Keep the Android app installed to preserve its data.
+**Install both apps manually.** Export any unsaved Studio draft before closing it. Quit Pulse Deck in the Windows tray and install over v2.5. Install the APK over the existing Android app. The in-app updater requires attached assets and these files are on the GitHub downloads branch.
 
-The Windows installer is unsigned. The APK uses the same development certificate as v2.4. Physical Windows and Android testing is pending.
+The Windows installer is unsigned. The APK uses the same development certificate as v2.5. Physical Windows and Android testing is pending.
+
+## Dashboard sync in v2.5.1
+
+1. Connect the phone and turn off **Auto** if you want it to follow Studio.
+2. Open a page like **Media** and click **Save to PC**. Paired controllers receive the dashboard and open the selected page once, including in Android Stage mode. You can still swipe freely.
+3. For continuous updates, enable **Live sync** in the Studio header. It publishes the current draft, then saves edits after a short pause and sends page changes. The switch starts off each session. Turn it off to keep further edits local.
+
+A page request expires after one minute. If your phone was offline, save again after reconnecting. The phone shows live readings while Studio uses sample values.
 
 ## Interface refresh in v2.5
 
@@ -17,7 +25,7 @@ The Windows installer is unsigned. The APK uses the same development certificate
 
 Your dashboard format, shortcuts, and connection options are unchanged.
 
-![Pulse Deck Studio 2.5 showing the widget library, Command Desk dashboard and tile inspector with simulated readings](docs/studio.png)
+![Pulse Deck Studio 2.5.1 showing the widget library, Command Desk dashboard and tile inspector with simulated readings](docs/studio.png)
 
 ## What you can do
 
@@ -61,7 +69,7 @@ Auto and Direct USB require [Android SDK Platform Tools](https://developer.andro
 
 ## Update checks
 
-For a Windows upgrade from v2.3, export your layout, quit Pulse Deck in the tray, back up the database, and uninstall the old version before installing v2.5. On Android, install the matching signed APK over the existing app to keep your data.
+For a Windows upgrade from v2.3, export your layout, quit Pulse Deck in the tray, back up the database, and uninstall the old version before installing v2.5.1. On Android, install the matching signed APK over the existing app to keep your data.
 
 Both apps check the latest stable GitHub release at startup and roughly every six hours while active. Check on demand in **Studio → Check release → Check GitHub now** or **Android → Settings → Check for updates**. Studio can fetch the verified installer and APK. Android can save the verified APK directly. Open the downloaded package and approve installation on each device. Keep both on the same version.
 

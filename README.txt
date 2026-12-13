@@ -1,4 +1,16 @@
-PULSE DECK 2.5    |    WINDOWS x64 + ANDROID 9 OR NEWER
+PULSE DECK 2.5.1    |    WINDOWS x64 + ANDROID 9 OR NEWER
+
+DASHBOARD SYNC IN 2.5.1
+
+Select a page and click Save to PC to publish the dashboard and show
+that page on paired controllers. Leave Auto off to follow Studio.
+Live sync is optional for this Studio session. Turn it on to publish
+the current draft, then send edits after a short pause. It also sends
+page switches. All connected controllers can receive these changes.
+Turning it off keeps subsequent edits local until you save again.
+The last eight saved revisions are available in dashboard recovery.
+Page requests expire after a minute. If the phone was offline, save
+again once connected. Live values can differ from Studio samples.
 
 NEW IN 2.5   |   INTERFACE REFRESH
 
@@ -8,7 +20,7 @@ a direct cable connection. Your saved dashboard format is unchanged.
 
 Upgrade both devices together. Export your dashboard and quit Pulse
 from the Windows tray. Back up %LOCALAPPDATA%\PulseDeck\pulse.sqlite3.
-Install over 2.4 on Windows and Android. If upgrading from Windows 2.3,
+Install over 2.4 or 2.5 on Windows and Android. If upgrading from Windows 2.3,
 uninstall that version first. Keep your Android app data.
 
 UPDATE CHECKS   |   INTRODUCED IN 2.4
@@ -679,7 +691,7 @@ the other link on a failed status read. If a command fails during a switch, chec
 the PC before tapping again. The app does not retry actions. Without ADB,
 use Wi-Fi or USB tethering. Only enable debugging on a trusted computer.
 
-STUDIO 2.5
+STUDIO 2.5.1
 Export your current dashboard before trying one of five templates.
 Review the draft and use Save to PC. Search the icon library by name
 or category when editing a tile. Symbol appearance depends on device fonts.
@@ -688,7 +700,7 @@ or APK. Keep the original filename. Verification runs locally. It checks
 the signature and package hash. The local verifier does not download
 or install updates. Install verified packages manually.
 Restore Studio-Pro.json to try a light dashboard. Export your current
-layout first. Studio accepts backups from 0.5 through 2.5. New backups
+layout first. Studio accepts backups from 0.5 through 2.5.1. New backups
 include shortcuts and the list of enabled packs. Review imported actions
 before saving. Use Save to PC to publish edits.
 

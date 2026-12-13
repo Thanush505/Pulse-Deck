@@ -777,6 +777,30 @@ class BackendTests(unittest.TestCase):
     def pair(self):
         return self.b.request('/pair', '', self.b.pin)[1]['token']
 
+    def test_studio_sync(self):
+        state=lambda:self.b.request('/run',self.token,'state')[1]
+        draft=json.loads((Path(__file__).parent/'Command-Desk.json').read_text())
+        draft.update(revision=0,studioPage=3)
+        self.b.edit(dict(draft,preview=True))
+        self.assertNotIn('studioEvent',state())
+        self.assertEqual(self.b.edit(draft)[0],200)
+        first=state()
+        self.assertEqual(first['studioPage'],3)
+        self.assertEqual(len(first['design']['pages']),6)
+        self.assertEqual(first['studioEvent'],state()['studioEvent'])
+        self.assertEqual(self.b.edit(dict(draft,studioPage=2))[0],409)
+        self.assertEqual(self.b.edit(dict(revision=0,studioPage=2))[0],409)
+        self.assertEqual(state()['studioPage'],3)
+        for bad in (-1,6,True,'1'):
+            with self.assertRaises(ValueError):
+                self.b.edit(dict(revision=1,studioPage=bad))
+        self.assertEqual(self.b.edit(dict(revision=1,studioPage=4))[0],200)
+        second=state()
+        self.assertEqual((second['studioPage'],second['revision']),(4,1))
+        self.assertNotEqual(first['studioEvent'],second['studioEvent'])
+        self.now+=61
+        self.assertNotIn('studioEvent',state())
+
     def test_sessions(self):
         second = self.pair()
         self.assertNotEqual(second, self.token)

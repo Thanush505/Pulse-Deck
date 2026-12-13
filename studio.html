@@ -230,8 +230,11 @@ dialog::backdrop{background:#050912ba;backdrop-filter:blur(5px)}
  .pageTabs button{padding:8px}.editTools button{min-height:40px}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+#syncLabel{display:flex;align-items:center;gap:7px;margin:0;cursor:pointer}
+#liveSync{width:18px;height:18px;margin:0;accent-color:var(--lime)}
+#syncLabel:has(:checked){color:var(--lime)}
 </style>
-<header><h1><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#72e6c6"/><path d="M7 25H14L20 11L27 37L33 22L36 25H41" fill="none" stroke="#0e121b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Pulse Deck <small>STUDIO 2.5</small></h1><span id=msg role=status></span><button id=pair><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 2H17V22H7Z M11 19H13"/></svg>Pair phone</button><button id=save><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4H16L20 8V20H4Z M8 4V10H15V4 M9 20V15H15V20"/></svg>Save to PC</button></header><nav class=utility aria-label="Studio tools"><button id=personal19>Profiles</button><button id=control18>Control center</button><button id=devices>Devices</button><button id=showTemplates>Templates</button><button id=library>Action packs</button><button id=tools>Planner &amp; snippets</button><button id=backup>Export</button><button id=importBtn>Restore</button><input hidden type=file accept=".json" id=restore>
+<header><h1><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#72e6c6"/><path d="M7 25H14L20 11L27 37L33 22L36 25H41" fill="none" stroke="#0e121b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Pulse Deck <small>STUDIO 2.5.1</small></h1><label id=syncLabel title="Automatically save edits and send page changes to paired controllers"><input id=liveSync type=checkbox autocomplete=off>Live sync</label><span id=msg role=status></span><button id=pair><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 2H17V22H7Z M11 19H13"/></svg>Pair phone</button><button id=save><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4H16L20 8V20H4Z M8 4V10H15V4 M9 20V15H15V20"/></svg>Save to PC</button></header><nav class=utility aria-label="Studio tools"><button id=personal19>Profiles</button><button id=control18>Control center</button><button id=devices>Devices</button><button id=showTemplates>Templates</button><button id=library>Action packs</button><button id=tools>Planner &amp; snippets</button><button id=backup>Export</button><button id=importBtn>Restore</button><input hidden type=file accept=".json" id=restore>
 </nav>
 <main><section id=widgets><h2>Widget library</h2><p>Drag to place, or click to replace the selected tile.</p><input id=widgetSearch placeholder="Search widgets" aria-label="Search widgets"><div id=shelf></div></section>
 <section><div class=workspaceTitle><h2>Dashboard</h2><button id=preview16><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4H20V17H4Z M9 21H15 M12 17V21"/></svg>Stage preview</button></div><nav class=pageTabs aria-label="Dashboard pages"><button id=work>Work</button><button id=writing>Writing</button><span id=pageList></span><button id=addPage>+ Page</button></nav><nav class=editTools aria-label="Page tools"><button id=share17>Export page</button><button id=load17>Import page</button><input hidden type=file id=pageFile17 accept=".json"><button id=commands20 title="Ctrl + Shift + P">Commands</button><button id=find13>Find · Ctrl K</button><button id=rename hidden>Rename</button><button id=removePage hidden>Remove</button></nav>
@@ -368,7 +371,7 @@ dialog::backdrop{background:#050912ba;backdrop-filter:blur(5px)}
 <dialog id=symbols><nav><h2>Choose an icon</h2><button class=done>Done</button></nav><input type=search placeholder="Search by category or symbol" id=iconSearch><div class=row><input id=pinName22 placeholder="Name this tile’s icon" maxlength=24 aria-label="Saved icon name"><button id=pin22>Save tile icon</button></div><small id=note22 role=status></small><nav id=groups></nav><div id=iconTray></div></dialog>
 <dialog id=palette20><nav><h2>Commands</h2><button class=done>Close</button></nav><input id=query20 aria-label="Search commands" placeholder="Search commands and pages"><div id=results20></div><small>↑ ↓ Select　 Enter Open　 Esc Close</small></dialog>
 <dialog id=templates><nav><h2>Templates</h2><button class=done>Done</button></nav><p>Choose a starting point. Your saved dashboard stays active until you select Save to PC.</p><div id=tplList></div><p id=tplError></p></dialog>
-<dialog id=updates><nav><h2>Check a release</h2><button class=done>Done</button></nav><section id=online24><small>GITHUB RELEASES &nbsp; / &nbsp; INSTALLED 2.5</small>
+<dialog id=updates><nav><h2>Check a release</h2><button class=done>Done</button></nav><section id=online24><small>GITHUB RELEASES &nbsp; / &nbsp; INSTALLED 2.5.1</small>
 <h3 id=status24 role=status>Checking release status…</h3>
 <button id=check24>Check GitHub now</button>
 <div id=packages24 hidden><nav><button class=active id=windows24>Download Windows installer</button><button id=android24>Download Android APK</button></nav>
@@ -398,7 +401,47 @@ sessionStorage.editor=key;history.replaceState(null,'','/')
 let data,profile=0,chosen=0,steps=[],dirty=false
 const row=()=>data.layouts[profile],tiles=()=>data.design.tiles[profile],tile=()=>tiles()[chosen]
 function options(id,values){$(id).replaceChildren(...values.map(v=>new Option(v,v)))}
-function changed(){dirty=true;$('msg').textContent='Unsaved changes';draw()}
+const liveSync=$('liveSync')
+let syncTimer,saving=false,queuedSave=false,lastTab=0,editCount=0
+function scheduleSync(){
+ clearTimeout(syncTimer)
+ if(liveSync.checked)syncTimer=setTimeout(()=>publishDashboard(false),700)
+}
+function changed(){
+ ++editCount;dirty=true
+ $('msg').textContent=liveSync.checked?'Sync pending…':'Draft only · Save to sync'
+ scheduleSync();draw()
+}
+liveSync.onchange=()=>{
+ if(liveSync.checked&&!confirm('Save this dashboard and future edits automatically to the PC? Paired controllers will follow the selected page unless Auto is on.'))liveSync.checked=false
+ clearTimeout(syncTimer)
+ if(liveSync.checked)publishDashboard(false)
+ else $('msg').textContent=dirty?'Draft only · Save to sync':'Live sync off'
+}
+async function publishDashboard(manual){
+ clearTimeout(syncTimer)
+ if(!data)return
+ if(saving){queuedSave=queuedSave||manual;return}
+ saving=true
+ const page=profile,count=editCount,full=dirty||manual
+ const {revision,layouts,design}=data
+ $('msg').textContent='Sending '+design.pages[page]+'…'
+ try{
+  const body=full?{revision,layouts,design,studioPage:page}:{revision,studioPage:page}
+  if(new Blob([JSON.stringify(body)]).size>4900000)throw Error('Use smaller images to keep the layout under 4.9 MB')
+  const saved=await request(body)
+  data.revision=saved.revision
+  if(full&&count===editCount)dirty=false
+  $('msg').textContent=dirty?'Draft only · Save to sync':(full?'Saved to PC':'Page sent')+' · '+design.pages[page]
+ }catch(e){
+  clearTimeout(syncTimer);queuedSave=false;liveSync.checked=false
+  $('msg').textContent='Sync stopped · '+e.message
+ }finally{
+  saving=false
+  if(queuedSave){queuedSave=false;publishDashboard(true)}
+  else if(liveSync.checked&&(count!==editCount||page!==profile))scheduleSync()
+ }
+}
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}}
 async function request(body){
  const r=await fetch('/studio',{method:'POST',headers:{Authorization:key,'Content-Type':'application/json'},body:JSON.stringify(body)})
@@ -616,6 +659,7 @@ for(const k of ['sendAlert','clearAlerts'])$(k).onclick=async()=>{
  catch{$('toolsNote').textContent='Could not update alerts'}
 }
 function select(i){
+ if(profile!==lastTab){lastTab=profile;scheduleSync()}
  chosen=i;$('title').textContent='Tile '+(i+1)
  $('kind').value=tile().kind;$('motion').value=tile().animation;$('caption').value=tile().label
  options('target',data.design.pages);$('target').selectedIndex=tile().target
@@ -827,13 +871,7 @@ $('assign').onclick=()=>{
  data.design.rules[label]={repeat,app,...($('guard21').checked?{guard:true}:{}),otherwise:app&&$('fallback').value!=='Stop'?$('fallback').value:''}
  tile().kind="Action";data.design.macros[label]=structuredClone(steps);row()[chosen]=label;macros();$('macro').value=label;select(chosen);changed();$('flow15').close()
 }
-$('save').onclick=async()=>{
- try{const {revision,layouts,design}=data
- if(new Blob([JSON.stringify({revision,layouts,design})]).size>4900000)throw Error('Use smaller images to keep the layout under 4.9 MB')
- const saved=await request({revision,layouts,design});data.revision=saved.revision
- if(JSON.stringify([layouts,design])===JSON.stringify([saved.layouts,saved.design])){dirty=false;$('msg').textContent='Saved to PC'}
- }catch(e){$('msg').textContent=e.message}
-}
+$('save').onclick=()=>publishDashboard(true)
 $('address').onchange=()=>$('qr').src='data:image/png;base64,'+data.codes[$('address').value]
 $('pair').onclick=async()=>{
  try{const fresh=await request({});data.codes=fresh.codes;$('name').textContent=fresh.pin
@@ -985,7 +1023,7 @@ $('iconSearch').oninput=icons
 $('chooseIcon').onclick=()=>{icons();$('symbols').showModal();library22()}
 for(const id of ['palette20','sound14','launcher13','search13','scheduler12','palette12','autoDialog','toolsPanel','symbols','templates','connections','updates'])$(id).querySelector('.done').onclick=()=>$(id).close()
 $('showTemplates').onclick=()=>$('templates').showModal()
-for(const [name,desc] of [['Command Desk','Virtual desktops, performance and audio · six pages'],['Flow','Pulse 2.5 · timing, planning and quick controls'],['Everyday','Five pages · productivity, media, coding and a countdown'],['Focus','Two pages · Pomodoro, calendar and writing'],['Studio Pro','Per-app audio, Discord and productivity tools'],['Productivity','Five pages · planning, tasks and clipboard'],['Studio','Music, recording and performance graphs'],['Orbit','Quick actions, media, alerts and a radial menu']]){
+for(const [name,desc] of [['Command Desk','Virtual desktops, performance and audio · six pages'],['Flow','Pulse 2.5.1 · timing, planning and quick controls'],['Everyday','Five pages · productivity, media, coding and a countdown'],['Focus','Two pages · Pomodoro, calendar and writing'],['Studio Pro','Per-app audio, Discord and productivity tools'],['Productivity','Five pages · planning, tasks and clipboard'],['Studio','Music, recording and performance graphs'],['Orbit','Quick actions, media, alerts and a radial menu']]){
  const b=document.createElement('button'),sub=document.createElement('small')
  b.textContent=name;sub.textContent=desc;b.append(sub)
  b.onclick=async()=>{
@@ -1129,7 +1167,7 @@ $('verify').onclick=async()=>{
  const info=JSON.parse(payload)
  const sum=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('')
  if(info.product!=='Pulse Deck'||!Object.values(info.files).includes(sum))throw Error('File does not match the signed release.')
- const newer=info.version.localeCompare('2.5',undefined,{numeric:true})
+ const newer=info.version.localeCompare('2.5.1',undefined,{numeric:true})
  out.textContent='Verified · Pulse Deck '+info.version+' · '+(newer>0?'Newer build. Back up your layout and quit Pulse before upgrading.':newer===0?'Same version as Studio.':'Older build. Keep the current version.')
  }catch(e){out.textContent='Not verified · '+e.message}
 }

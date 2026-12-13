@@ -132,6 +132,7 @@ function updateMixer(levels){
  }
  for(const slider of box.querySelectorAll('input'))slider.value=levels[slider.dataset.name]
 }
+let lastStudioEvent
 let design,layouts=defaults,revision=-1,profile=0,editing=false,index,actions=[],token=sessionStorage.pulseToken||'',busy=false
 async function post(path,body){
  const r=await fetch('/'+path,{method:'POST',headers:{'X-Deck':'1',Authorization:token,'X-Pulse-Command':Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')},body,signal:AbortSignal.timeout(4000)})
@@ -280,6 +281,12 @@ function render(data){
  $('statusText').textContent=data.demo?'● Demo':live?(location.protocol==='https:'?'● TLS live':'● USB live'):'● Polling'
  actions=data.actions
  if(!$('editor').open && data.revision>revision)sync(data)
+ if(data.studioEvent&&data.studioEvent!==lastStudioEvent&&data.revision===revision){
+  lastStudioEvent=data.studioEvent
+  if(!automatic&&!editing&&!$('editor').open&&Number.isInteger(data.studioPage)&&layouts[data.studioPage]){
+   trail12.length=0;profile=data.studioPage;draw()
+  }
+ }
  $('vol').disabled=$('mute').disabled=data.volume===null
  if(!$('vol').matches(':active')){$('vol').value=data.volume;$('level').textContent=data.volume===null?'—':data.volume+'%'}
  $('mute').textContent=data.muted?'Unmute':'Mute'

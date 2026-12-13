@@ -21,6 +21,7 @@ public class Main extends Activity {
     LinearLayout root,more,quick,floating;
     FrameLayout surface;
     int afterEdit=-1;
+    final DeckMath.StudioPage studioPage=new DeckMath.StudioPage();
     Board grid;
     final java.util.ArrayDeque<Integer> trail=new java.util.ArrayDeque<>();
     boolean kiosk,stage,previousKiosk;
@@ -269,7 +270,7 @@ public class Main extends Activity {
                         dashboard.images=media.optJSONObject("assets");
                     }
                     samples++;totalMs+=ms;peakMs=Math.max(peakMs,ms);
-                    if(state==null&&!"2.5".equals(response.optString("version")))
+                    if(state==null&&!"2.5.1".equals(response.optString("version")))
                         Toast.makeText(this,"PC and Android versions differ. Update both to the same release.",Toast.LENGTH_LONG).show();
                     state=response;dashboard.sample(response);refresh();
                     if(response.has("notice"))Toast.makeText(this,response.optString("notice"),Toast.LENGTH_LONG).show();
@@ -312,6 +313,7 @@ public class Main extends Activity {
         if(state==null)return;
         try{
             status.setText((state.optBoolean("demo")?"Demo":link.route())+" · "+Board.battery(this));
+            boolean localPage=pendingPage>=0||afterEdit>=0;
             if(revision==-1&&pendingPage==-1){LayoutPrefs.apply(this);QuickDock.startup(this);}
             if(afterEdit>=0&&state.optInt("revision")!=revision){profile=afterEdit;afterEdit=-1;trail.clear();}
             if(pendingPage==0||pendingPage==1){profile=pendingPage;automatic=false;pendingPage=-1;}
@@ -321,6 +323,9 @@ public class Main extends Activity {
             }
             JSONObject design=state.getJSONObject("design");
             JSONArray pages=design.getJSONArray("pages");
+            int sent=studioPage.take(state.optString("studioEvent",""),state.optInt("studioPage",-1),
+                pages.length(),automatic||localPage);
+            if(sent>=0){profile=sent;trail.clear();}
             if(profile>=pages.length())profile=0;
             int accent=Color.parseColor(design.getString("accent"));
             if(revision!=state.getInt("revision"))trail.clear();
@@ -360,7 +365,7 @@ public class Main extends Activity {
             }
             JSONObject m=state.getJSONObject("metrics");
             stats.setText("CPU "+m.getInt("cpu")+"%    ·    RAM "+m.getInt("ram")+"%    ·    GPU "+(m.isNull("gpu")?"—":m.getInt("gpu")+"%"));
-        }catch(Exception e){home("Use Pulse Deck 2.5 on your PC.");}
+        }catch(Exception e){home("Use Pulse Deck 2.5.1 on your PC.");}
     }
     SeekBar.OnSeekBarChangeListener listener(String name){
         return new SeekBar.OnSeekBarChangeListener(){

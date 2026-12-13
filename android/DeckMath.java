@@ -1,6 +1,15 @@
 package app.pulsedeck.control;
 
 final class DeckMath {
+    // Consume each Studio navigation once, leaving subsequent phone swipes alone.
+    static final class StudioPage {
+        String last="";
+        int take(String id,int page,int count,boolean localOverride){
+            if(id.isEmpty()||id.equals(last)||page<0||page>=count)return -1;
+            last=id;
+            return localOverride?-1:page;
+        }
+    }
     static int direction(float x,float y,float limit){
         if(Math.abs(x)>limit&&Math.abs(x)>2*Math.abs(y))return x<0?0:1;
         if(Math.abs(y)>limit&&Math.abs(y)>2*Math.abs(x))return y<0?2:3;
