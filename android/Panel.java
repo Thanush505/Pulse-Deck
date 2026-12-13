@@ -60,7 +60,9 @@ final class Panel {
             final int target=n;
             Button b=host.button(pages.getString(n),()->host.choose(target));
             if(n==host.profile)host.paint(b,host.dialColor);
-            host.more.addView(b,host.dp(118),host.dp(44));
+            LinearLayout.LayoutParams tab=new LinearLayout.LayoutParams(host.dp(118),host.dp(48));
+            tab.setMargins(host.dp(4),host.dp(4),host.dp(4),host.dp(4));
+            b.setSelected(n==host.profile);host.more.addView(b,tab);
         }
     }
     Button build(JSONObject t,String action,JSONArray pages)throws Exception{

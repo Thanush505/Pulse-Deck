@@ -13,19 +13,19 @@ def template():
         return (s+'\0').encode('utf-16le')
     # DLGTEMPLATE and DWORD-aligned DLGITEMTEMPLATE records, in dialog units.
     items=[
-        (100,0x82,10,10,244,15,'Pulse Deck   /   Windows control center'),
-        (101,0x82,10,28,244,28,'Reading connection status…'),
-        (110,0x80,10,59,119,23,'Open Studio'),
-        (111,0x80,135,59,119,23,'Pairing details'),
-        (112,0x80,10,87,119,23,'Mute / unmute'),
-        (113,0x80,135,87,119,23,'Play / pause'),
-        (114,0x80,10,115,119,23,'Start / pause focus'),
-        (115,0x80,135,115,119,23,'Stop input and sharing'),
-        (116,0x82,10,149,244,18,'Closing this window keeps Pulse running.'),
-        (117,0x80,10,169,100,20,'Open user guide'),
-        (2,0x80,178,169,76,20,'Close')]
-    out=bytearray(struct.pack('<IIHhhhhHH',0x80c808c0,0,len(items),0,0,264,198,0,0))
-    out+=wide('Pulse Deck 2.4')+struct.pack('<H',10)+wide('Segoe UI')
+        (100,0x82,14,12,270,14,'PULSE DECK    /    CONTROL CENTER'),
+        (101,0x82,14,30,270,30,'Reading connection status…'),
+        (110,0x80,14,64,166,27,'Open Studio'),
+        (111,0x80,186,64,98,27,'Pairing details'),
+        (112,0x80,14,103,132,24,'Mute / unmute'),
+        (113,0x80,152,103,132,24,'Play / pause'),
+        (114,0x80,14,133,132,24,'Start / pause focus'),
+        (115,0x80,152,133,132,24,'Stop input and sharing'),
+        (116,0x82,14,173,270,16,'Closing this window keeps Pulse running in the tray.'),
+        (117,0x80,14,194,104,22,'Open user guide'),
+        (2,0x80,202,194,82,22,'Close')]
+    out=bytearray(struct.pack('<IIHhhhhHH',0x80c808c0,0,len(items),0,0,298,229,0,0))
+    out+=wide('Pulse Deck 2.5')+struct.pack('<H',10)+wide('Segoe UI')
     for n,kind,x,y,w,h,label in items:
         out+=bytes((-len(out))%4)
         flags=0x50000000|(0x10000 if kind==0x80 else 0)

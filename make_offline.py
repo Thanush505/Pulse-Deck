@@ -16,7 +16,7 @@ s=(root/'studio.html').read_text(encoding='utf-8')
 s=s.replace('<title>Pulse Deck Studio</title>',"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Pulse Deck Offline Editor</title>
 <style>#personal19,#control18,#audio14,#devices,#pair,#openTools,#schedule12,#versions,#tools,#save,#refreshApps,details:has(#obsPass){display:none!important}#backup{background:#cafa7c;color:#121619}</style>""")
-s=s.replace('STUDIO 2.4','OFFLINE 2.4').replace('>Export</button>','>Export dashboard</button>')
+s=s.replace('STUDIO 2.5','OFFLINE 2.5').replace('>Export</button>','>Export dashboard</button>')
 s=s.replace("key=location.hash.slice(1)||sessionStorage.editor","key=''").replace("sessionStorage.editor=key;history.replaceState(null,'','/')","")
 a=s.index('async function request(body)')
 b=s.index('const clamp=',a)

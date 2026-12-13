@@ -171,17 +171,76 @@ header{padding:16px 2.4%}
 #connections #progress23 div{height:100%;background:#85e2c6}#sessions>div{flex-wrap:wrap}#sessions>div>div{min-width:160px;flex:1}
 #online24{background:linear-gradient(125deg,#173638,#202c45);color:#eefaff;padding:20px;border:1px solid #35525b;border-radius:18px}
 #online24 small{color:#95ead4;letter-spacing:.1em}#online24 p{color:#cee0eb;line-height:1.5}#online24 button{font-size:14px}
+/* Studio workspace */
+body{--lime:#72e6c6;--line:#2b3547;--surface:#171e2b;--control:#222c3e;--muted:#aebbd0;--field:#101621;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+body:not(.light){background:#0e121b;color:#f3f6ff;color-scheme:dark}
+body.light{--surface:white;--field:#f5f7fc;--muted:#50617b;--control:#edf2fb}
+body:not(.light) :is(aside,article,dialog),#widgets,header{background:var(--surface);box-shadow:none}
+header{padding:14px 2.4%;gap:10px}
+h1,.workspaceTitle{display:flex;align-items:center;gap:12px}
+h1 small,#shelf small,.eyebrow{font:700 10.5px/1.5 system-ui;letter-spacing:1.55px;color:var(--lime)}
+h1 small{padding:4px 9px;border:1px solid var(--line);border-radius:7px}
+button,input,select,textarea{background:var(--control);border:1px solid var(--line);border-radius:9px}
+input:not([type=color]),select,textarea{background:var(--field)}
+button{font-size:13px;padding:9px 12px;transition:border-color .15s,background-color .15s}
+button:hover,summary:hover{border-color:var(--lime)}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+#pair,#save,#preview16{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px}
+#pair{color:var(--lime);border-color:currentColor;background:transparent}
+#save{color:#0e2421}.light #save{color:white}
+.utility{padding:6px 2.4%;margin:0;border-bottom:1px solid var(--line);gap:4px}
+.utility button,.editTools button{background:transparent;border:1px solid transparent;padding:7px 10px;color:var(--muted)}
+.utility button:hover,.editTools button:hover{background:var(--control);color:inherit}
+#backup{margin-left:auto}
+main{margin:22px auto;gap:20px}main>*{min-width:0}
+#widgets,aside,article{border-radius:16px;padding:18px}
+h2,#widgets h2{font-size:18px;letter-spacing:-.4px;margin:0 0 8px}
+p,label{color:var(--muted)}p{margin:6px 0 14px}
+#widgets input{margin-bottom:6px}
+#shelf button,.light #shelf button{background:var(--control);border-color:var(--line);color:inherit;font-size:12px;padding:10px 2px}
+#shelf svg{display:block;width:22px;height:22px;margin:0 auto 7px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.light #shelf span{color:var(--lime)!important}
+.workspaceTitle{flex-wrap:wrap;justify-content:space-between;margin-bottom:14px}
+.workspaceTitle h2{margin:0;font-size:24px}
+#preview16{border-radius:10px}
+.pageTabs,.editTools,main section>nav{gap:6px;margin:12px 0}
+.pageTabs{background:var(--surface);border:1px solid var(--line);padding:5px;border-radius:13px}
+.pageTabs button{padding:8px 12px;font-size:13px}
+.pageTabs button:not(.active){background:transparent;border-color:transparent;color:var(--muted)}
+.pageTabs button:not(.active):hover{color:var(--lime)}
+.pageTabs #addPage{margin-left:auto;color:var(--lime)}
+.editTools{margin:0 0 10px;gap:2px}
+.editTools button,main section>nav:not(.pageTabs) button,aside>button{font-size:12px;padding:8px}
+#commands20{margin-left:auto}
+#grid{box-shadow:0 8px 26px #0002}
+#grid button.selected{box-shadow:0 0 0 2px var(--accent),inset 0 0 0 2px #0005}
+#grid+p{margin:14px 0;color:var(--muted);font-size:12px}
+aside .eyebrow{display:block;margin-bottom:5px}
+aside>button{margin:3px 0}
+aside .row{gap:8px}aside label{min-width:0;font-weight:500}
+aside details{padding:13px 0}
+dialog{box-shadow:0 24px 80px #0005}
+dialog::backdrop{background:#050912ba;backdrop-filter:blur(5px)}
+@media(max-width:1150px){#widgets input{margin-bottom:10px}#widgets h2{padding:7px 0}#shelf button{min-height:68px}}
+@media(max-width:810px){
+ main{gap:14px;margin:12px auto}header{gap:8px}h1{width:100%}#msg{order:4;max-width:100%}
+ .utility{flex-wrap:nowrap;overflow-x:auto}.utility button{white-space:nowrap;flex:none}
+ #commands20{margin:0}#widgets{padding:12px}#grid button{font-size:12px}
+ .workspaceTitle h2{font-size:21px}.workspaceTitle{gap:6px}
+ .pageTabs button{padding:8px}.editTools button{min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
 </style>
-<header><h1><b>▰</b> Pulse Deck &nbsp; <small>STUDIO 2.4</small></h1><span id=msg role=status></span><button id=personal19>Profiles</button><button id=control18>Control center</button><button id=devices>Devices</button><button id=showTemplates>Templates</button><button id=library>Action packs</button><button id=tools>Planner &amp; snippets</button><button id=backup>Export</button><button id=importBtn>Restore</button><input hidden type=file accept=".json" id=restore>
-<button id=pair>Pair phone</button><button id=save>Save to PC</button></header>
-<main><section id=widgets><input id=widgetSearch placeholder="Search widgets" aria-label="Search widgets"><h2 style="margin:12px 0 0">Widget library</h2><p>Drag onto the dashboard or click to fill the selected tile.</p><div id=shelf></div></section>
-<section><small>DASHBOARD</small><nav><button id=work>Work</button><button id=writing>Writing</button><span id=pageList></span><button id=preview16>Stage preview</button><button id=share17>Export page</button><button id=load17>Import page</button><input hidden type=file id=pageFile17 accept=".json"><button id=addPage>+ Page</button><button id=commands20 title="Ctrl + Shift + P">Commands</button><button id=find13>Find · Ctrl K</button><button id=rename hidden>Rename</button><button id=removePage hidden>Remove</button></nav>
+<header><h1><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#72e6c6"/><path d="M7 25H14L20 11L27 37L33 22L36 25H41" fill="none" stroke="#0e121b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Pulse Deck <small>STUDIO 2.5</small></h1><span id=msg role=status></span><button id=pair><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 2H17V22H7Z M11 19H13"/></svg>Pair phone</button><button id=save><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4H16L20 8V20H4Z M8 4V10H15V4 M9 20V15H15V20"/></svg>Save to PC</button></header><nav class=utility aria-label="Studio tools"><button id=personal19>Profiles</button><button id=control18>Control center</button><button id=devices>Devices</button><button id=showTemplates>Templates</button><button id=library>Action packs</button><button id=tools>Planner &amp; snippets</button><button id=backup>Export</button><button id=importBtn>Restore</button><input hidden type=file accept=".json" id=restore>
+</nav>
+<main><section id=widgets><h2>Widget library</h2><p>Drag to place, or click to replace the selected tile.</p><input id=widgetSearch placeholder="Search widgets" aria-label="Search widgets"><div id=shelf></div></section>
+<section><div class=workspaceTitle><h2>Dashboard</h2><button id=preview16><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4H20V17H4Z M9 21H15 M12 17V21"/></svg>Stage preview</button></div><nav class=pageTabs aria-label="Dashboard pages"><button id=work>Work</button><button id=writing>Writing</button><span id=pageList></span><button id=addPage>+ Page</button></nav><nav class=editTools aria-label="Page tools"><button id=share17>Export page</button><button id=load17>Import page</button><input hidden type=file id=pageFile17 accept=".json"><button id=commands20 title="Ctrl + Shift + P">Commands</button><button id=find13>Find · Ctrl K</button><button id=rename hidden>Rename</button><button id=removePage hidden>Remove</button></nav>
 <div id=grid></div><p>Drag to move or swap. Drag a corner to resize. Readings are previews.</p>
 <nav><button class=active id=openTools>PC tools</button><button id=audio14>Audio &amp; startup</button><button id=automate>Automation</button><button id=schedule12>Schedules</button><button id=versions>Check release</button><button id=undo>Undo move</button><button id=pack>Reset positions</button></nav><article><h2>Ready-made pages</h2><p>Add nine editable controls to a new page.</p><nav><button id=prod16>+ Productivity</button><button id=media16>+ Media</button><button id=meet19>+ Meetings</button><button id=desktop19>+ Desktops</button></nav></article><article><h2>Routines</h2><p>Choose a routine for the selected tile. Review the steps before applying.</p><div id=routines19></div></article><article><h2>App panels</h2><p>Add a page of shortcuts and match it to the foreground app in Auto mode.</p><div id=panelButtons></div></article><article><h2>Appearance</h2><nav><button id=glass16>Glass</button><button id=images18>Images</button><button id=backups18>Backups</button><button id=theme12>Build theme</button><button id=light>Light mode</button><button id=slate>Graphite</button><button id=berry>Plum</button><button id=ocean>Ocean</button><button id=ember>Ember</button></nav><div class=row><label>Background<input type=color id=bg></label><label>Icon accent<input type=color id=accent></label></div><details><summary>Wallpaper</summary><label>PNG, JPEG or animated GIF · up to 1.2 MB<input type=file id=wall accept="image/png,image/jpeg,image/gif"></label><button id=clearWall>Remove wallpaper</button></details>
 <details><summary>Spotify &amp; OBS</summary><p>Start playback in Spotify for Windows. Assign Spotify actions to tiles to control that session.</p><p>Enable OBS WebSocket v5 on local port 4455. The password stays in memory until Pulse quits or you disconnect OBS. All paired devices can trigger OBS actions while enabled.</p>
 <label>OBS password<input type=password autocomplete=off id=obsPass></label><button id=enable>Enable OBS</button> <button id=disable>Disable</button><p id=obsStatus></p></details>
 </article></section>
-<aside><h2 id=title>Tile settings</h2><button id=editWheel19>Radial shortcuts</button> <button id=jump15>Build workflow</button> <button id=launch13>Apps &amp; workspaces</button><div class=row><label>Widget<select id=kind><option>Action</option><option>Folder</option><option>Radial</option><option>Now playing</option><option>Alerts</option><option>Mic level</option><option>Displays</option><option>CPU</option><option>RAM</option><option>GPU</option><option>Disk</option><option>Network</option><option>Overdue</option><option>Master dial</option><option>Fader</option><option>Volume</option><option>Clock</option><option>Pomodoro</option><option>Countdown</option><option>App audio</option><option>Battery</option><option>Calendar</option><option>Tasks</option></select></label><label>Motion<select id=motion><option>None</option><option>Float</option><option>Glow</option></select></label></div>
+<aside><small class=eyebrow>INSPECTOR</small><h2 id=title>Tile settings</h2><button id=editWheel19>Radial shortcuts</button> <button id=jump15>Build workflow</button> <button id=launch13>Apps &amp; workspaces</button><div class=row><label>Widget<select id=kind><option>Action</option><option>Folder</option><option>Radial</option><option>Now playing</option><option>Alerts</option><option>Mic level</option><option>Displays</option><option>CPU</option><option>RAM</option><option>GPU</option><option>Disk</option><option>Network</option><option>Overdue</option><option>Master dial</option><option>Fader</option><option>Volume</option><option>Clock</option><option>Pomodoro</option><option>Countdown</option><option>App audio</option><option>Battery</option><option>Calendar</option><option>Tasks</option></select></label><label>Motion<select id=motion><option>None</option><option>Float</option><option>Glow</option></select></label></div>
 <div id=channelBox hidden><label>Audio session<input id=channel maxlength=100 list=channels placeholder="chrome.exe"></label><datalist id=channels></datalist><button id=refreshApps>Refresh active apps</button></div><label id=act>Action<select id=action></select></label><label id=dest>Open page<select id=target></select></label>
 <details id=gestures><summary>Tap gestures</summary><p>Additional actions for Android and browser controls. Long press fires once.</p>
 <label>Double tap<select id=double></select></label><label>Long press<select id=hold></select></label></details>
@@ -309,7 +368,7 @@ header{padding:16px 2.4%}
 <dialog id=symbols><nav><h2>Choose an icon</h2><button class=done>Done</button></nav><input type=search placeholder="Search by category or symbol" id=iconSearch><div class=row><input id=pinName22 placeholder="Name this tile’s icon" maxlength=24 aria-label="Saved icon name"><button id=pin22>Save tile icon</button></div><small id=note22 role=status></small><nav id=groups></nav><div id=iconTray></div></dialog>
 <dialog id=palette20><nav><h2>Commands</h2><button class=done>Close</button></nav><input id=query20 aria-label="Search commands" placeholder="Search commands and pages"><div id=results20></div><small>↑ ↓ Select　 Enter Open　 Esc Close</small></dialog>
 <dialog id=templates><nav><h2>Templates</h2><button class=done>Done</button></nav><p>Choose a starting point. Your saved dashboard stays active until you select Save to PC.</p><div id=tplList></div><p id=tplError></p></dialog>
-<dialog id=updates><nav><h2>Check a release</h2><button class=done>Done</button></nav><section id=online24><small>GITHUB RELEASES &nbsp; / &nbsp; INSTALLED 2.4</small>
+<dialog id=updates><nav><h2>Check a release</h2><button class=done>Done</button></nav><section id=online24><small>GITHUB RELEASES &nbsp; / &nbsp; INSTALLED 2.5</small>
 <h3 id=status24 role=status>Checking release status…</h3>
 <button id=check24>Check GitHub now</button>
 <div id=packages24 hidden><nav><button class=active id=windows24>Download Windows installer</button><button id=android24>Download Android APK</button></nav>
@@ -926,7 +985,7 @@ $('iconSearch').oninput=icons
 $('chooseIcon').onclick=()=>{icons();$('symbols').showModal();library22()}
 for(const id of ['palette20','sound14','launcher13','search13','scheduler12','palette12','autoDialog','toolsPanel','symbols','templates','connections','updates'])$(id).querySelector('.done').onclick=()=>$(id).close()
 $('showTemplates').onclick=()=>$('templates').showModal()
-for(const [name,desc] of [['Command Desk','Virtual desktops, performance and audio · six pages'],['Flow','Pulse 2.4 · timing, planning and quick controls'],['Everyday','Five pages · productivity, media, coding and a countdown'],['Focus','Two pages · Pomodoro, calendar and writing'],['Studio Pro','Per-app audio, Discord and productivity tools'],['Productivity','Five pages · planning, tasks and clipboard'],['Studio','Music, recording and performance graphs'],['Orbit','Quick actions, media, alerts and a radial menu']]){
+for(const [name,desc] of [['Command Desk','Virtual desktops, performance and audio · six pages'],['Flow','Pulse 2.5 · timing, planning and quick controls'],['Everyday','Five pages · productivity, media, coding and a countdown'],['Focus','Two pages · Pomodoro, calendar and writing'],['Studio Pro','Per-app audio, Discord and productivity tools'],['Productivity','Five pages · planning, tasks and clipboard'],['Studio','Music, recording and performance graphs'],['Orbit','Quick actions, media, alerts and a radial menu']]){
  const b=document.createElement('button'),sub=document.createElement('small')
  b.textContent=name;sub.textContent=desc;b.append(sub)
  b.onclick=async()=>{
@@ -1070,7 +1129,7 @@ $('verify').onclick=async()=>{
  const info=JSON.parse(payload)
  const sum=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('')
  if(info.product!=='Pulse Deck'||!Object.values(info.files).includes(sum))throw Error('File does not match the signed release.')
- const newer=info.version.localeCompare('2.4',undefined,{numeric:true})
+ const newer=info.version.localeCompare('2.5',undefined,{numeric:true})
  out.textContent='Verified · Pulse Deck '+info.version+' · '+(newer>0?'Newer build. Back up your layout and quit Pulse before upgrading.':newer===0?'Same version as Studio.':'Older build. Keep the current version.')
  }catch(e){out.textContent='Not verified · '+e.message}
 }
@@ -1170,6 +1229,31 @@ function installWidget(kind,i){
  if(kind==='Mic level')$('msg').textContent='Enable the meter in PC tools'
  if(kind==='App audio')$('msg').textContent='Choose an audio session'
 }
+const shelfPaths={
+ Action:'M5 19L19 5M7 5H19V17',
+ Folder:'M2 6V19H22V7H11L9 4H2Z',
+ Radial:'M12 3A9 9 0 1 1 11.99 3M12 3V9M4 16L9 13M20 16L15 13',
+ Alerts:'M4 17H20L18 14V10A6 6 0 0 0 6 10V14ZM10 20H14M12 4V2',
+ Clock:'M12 3A9 9 0 1 1 11.99 3M12 7V12L16 14',
+ Pomodoro:'M12 6A8 8 0 1 1 11.99 6M10 2H14M18 8L20 6M12 10V14',
+ Countdown:'M6 3H18V6L13 12L18 18V21H6V18L11 12L6 6Z',
+ Tasks:'M19 12V20H4V5H14M9 11L12 14L21 4',
+ Overdue:'M12 3A9 9 0 1 1 11.99 3M12 7V13M12 16V17',
+ Calendar:'M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7M8 15H10',
+ 'Now playing':'M9 17V6L20 3V15M9 17A3 3 0 1 1 8.99 17M20 15A3 3 0 1 1 19.99 15',
+ 'Master dial':'M6 19A9 9 0 1 1 18 19M12 13L16 9',
+ Fader:'M7 3V11M7 15V21M17 3V7M17 11V21M4 11H10V15H4ZM14 7H20V11H14Z',
+ Volume:'M3 9H7L12 5V19L7 15H3ZM16 9Q19 12 16 15M19 6Q25 12 19 18',
+ 'App audio':'M3 10V14M7 6V18M12 3V21M17 8V16M21 10V14',
+ 'Mic level':'M9 6A3 3 0 0 1 15 6V11A3 3 0 0 1 9 11ZM5 11A7 7 0 0 0 19 11M12 18V22',
+ CPU:'M5 5H19V19H5ZM9 9H15V15H9ZM9 2V5M15 2V5M9 19V22M15 19V22M2 9H5M2 15H5M19 9H22M19 15H22',
+ RAM:'M2 6H22V17H2ZM6 10V13M10 10V13M14 10V13M18 10V13M5 20H19',
+ GPU:'M2 5H22V17H2ZM10 17V20H17V17M10 11A3 3 0 1 1 9.99 11M15 10H18M15 13H18',
+ Disk:'M3 13L6 4H18L21 13V20H3ZM3 13H21M7 16H9',
+ Network:'M2 9Q12 0 22 9M5 13Q12 6 19 13M8 17Q12 13 16 17M12 20V21',
+ Battery:'M2 7H20V17H2ZM23 10V14M6 10V14M10 10V14',
+ Displays:'M2 4H22V17H2ZM12 17V21M8 21H16'
+}
 function browseWidgets(){
  const q=$('widgetSearch').value.trim().toLowerCase()
  $('shelf').replaceChildren()
@@ -1180,7 +1264,13 @@ function browseWidgets(){
   $('shelf').append(title)
   for(const [name,mark] of available){
    const b=document.createElement('button'),symbol=document.createElement('span')
-   symbol.textContent=mark;symbol.style.color=color
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+   const path=document.createElementNS(svg.namespaceURI,'path')
+   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true')
+   if(shelfPaths[name]){
+    path.setAttribute('d',shelfPaths[name]);svg.append(path);symbol.append(svg)
+   }else symbol.textContent=mark
+   symbol.style.color=color
    b.append(symbol,name);b.draggable=true;b.dataset.widget=name
    b.ondragstart=e=>{e.dataTransfer.setData('application/pulse-widget',name);e.dataTransfer.effectAllowed='copy'}
    b.onclick=()=>installWidget(name,chosen);$('shelf').append(b)

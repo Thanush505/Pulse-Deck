@@ -1,5 +1,5 @@
 Unicode True
-Name "Pulse Deck 2.4"
+Name "Pulse Deck 2.5"
 OutFile "PulseDeck-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Pulse Deck"
 RequestExecutionLevel user
@@ -20,7 +20,7 @@ Section "Pulse Deck"
  CreateShortcut "$SMPROGRAMS\Pulse Deck\Direct USB.lnk" "$INSTDIR\runtime\pythonw.exe" '"$INSTDIR\launch.py" --usb'
  CreateShortcut "$SMPROGRAMS\Pulse Deck\Instructions.lnk" "$INSTDIR\README.txt"
  CreateShortcut "$SMPROGRAMS\Pulse Deck\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseDeck" "DisplayName" "Pulse Deck 2.4"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseDeck" "DisplayName" "Pulse Deck 2.5"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseDeck" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  Exec '"$INSTDIR\runtime\pythonw.exe" "$INSTDIR\launch.py"'
 SectionEnd

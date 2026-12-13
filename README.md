@@ -2,13 +2,22 @@
 
 Turn an Android phone or tablet into a customizable control panel for a Windows PC. Build a dashboard in Studio, pair the phone, then use touch controls to run shortcuts, adjust app volume, or switch virtual desktops.
 
-**v2.4** · Windows x64 · Android 9+ · Wi-Fi and USB
+**v2.5** · Windows x64 · Android 9+ · Wi-Fi and USB
 
-[Download the complete kit](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/c79f2d5e05c64281a7a35018a68e0c640204b6b5/PulseDeck-2.4-Kit.zip) · [Windows installer](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/c79f2d5e05c64281a7a35018a68e0c640204b6b5/PulseDeck-2.4-Setup.exe) · [Android APK](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/c79f2d5e05c64281a7a35018a68e0c640204b6b5/PulseDeck-2.4.apk) · [Release notes](https://github.com/Thanush505/Pulse-Deck/releases/tag/v2.4)
+[Complete kit](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/de727192f088d5bdb802cd4c7cee36555c8263e3/PulseDeck-2.5-Kit.zip) · [Windows installer](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/de727192f088d5bdb802cd4c7cee36555c8263e3/PulseDeck-2.5-Setup.exe) · [Android APK](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/de727192f088d5bdb802cd4c7cee36555c8263e3/PulseDeck-2.5.apk) · [Release notes](https://github.com/Thanush505/Pulse-Deck/releases/tag/v2.5)
 
-Install both apps to get started. The Windows installer is unsigned and the APK is development-signed. Physical-device testing is pending.
+**Manual upgrade required for v2.5.** Use the links above. The in-app updater requires attached release assets. These packages are hosted on the GitHub downloads branch. Export your dashboard, quit Pulse Deck from the Windows tray, and install both packages over v2.4. Keep the Android app installed to preserve its data.
 
-![Command Desk in Studio showing desktop shortcuts, CPU and RAM graphs, and a volume dial with sample data](docs/dashboard.png)
+The Windows installer is unsigned. The APK uses the same development certificate as v2.4. Physical Windows and Android testing is pending.
+
+## Interface refresh in v2.5
+
+- **Windows** — Studio separates page tabs from editing tools and keeps Pair phone and Save to PC together. The widget library uses new line icons. The native control center gives Studio and pairing more room.
+- **Android** — Separate Wi-Fi and USB cards guide pairing. The controller adds clearer touch feedback, wider spacing between page tabs, and a volume slider that matches your dashboard accent.
+
+Your dashboard format, shortcuts, and connection options are unchanged.
+
+![Pulse Deck Studio 2.5 showing the widget library, Command Desk dashboard and tile inspector with simulated readings](docs/studio.png)
 
 ## What you can do
 
@@ -50,9 +59,9 @@ For the packaged apps, install both downloads above, launch Pulse Deck on Window
 
 Auto and Direct USB require [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools) with `adb` on PATH and USB debugging enabled on a trusted computer. Quit the running Pulse Deck tray app before changing launchers. If a command fails during a connection change, check the PC before repeating it.
 
-## Updates in v2.4
+## Update checks
 
-Install v2.4 manually once on both devices. For a Windows upgrade from v2.3, export your layout, quit Pulse Deck in the tray, back up the database, and uninstall the old version before installing v2.4. On Android, install the matching signed APK over the existing app to keep your data.
+For a Windows upgrade from v2.3, export your layout, quit Pulse Deck in the tray, back up the database, and uninstall the old version before installing v2.5. On Android, install the matching signed APK over the existing app to keep your data.
 
 Both apps check the latest stable GitHub release at startup and roughly every six hours while active. Check on demand in **Studio → Check release → Check GitHub now** or **Android → Settings → Check for updates**. Studio can fetch the verified installer and APK. Android can save the verified APK directly. Open the downloaded package and approve installation on each device. Keep both on the same version.
 

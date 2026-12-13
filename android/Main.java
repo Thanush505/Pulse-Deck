@@ -65,7 +65,7 @@ public class Main extends Activity {
     JSONObject state;
     boolean busy,visible,automatic,tracking,scanning;
     int profile,revision=-1,shown=-1;
-    int dialColor=0xffcffb78,lime=0xffcffb78,ink=0xff101114,panel=0xff282932;
+    int dialColor=0xffcffb78,lime=0xff72e6c6,ink=0xff0e121b,panel=0xff242d40;
     int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
     LinearLayout box(int orientation){
         LinearLayout l=new LinearLayout(this);l.setOrientation(orientation);l.setGravity(Gravity.CENTER);return l;
@@ -79,12 +79,33 @@ public class Main extends Activity {
         TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(Color.WHITE);
         t.setGravity(Gravity.CENTER);t.setPadding(0,dp(10),0,dp(10));return t;
     }
+    GradientDrawable surfaceColor(int color,int radius){
+        GradientDrawable bg=new GradientDrawable();
+        bg.setCornerRadius(dp(radius));bg.setColor(color);bg.setStroke(dp(1),0x20ffffff);
+        return bg;
+    }
+    TextView section(String title){
+        TextView label=text(title,12);label.setLetterSpacing(.12f);label.setTextColor(lime);
+        label.setTypeface(Typeface.DEFAULT_BOLD);label.setGravity(Gravity.START);return label;
+    }
+    LinearLayout connectCard(String title){
+        LinearLayout card=box(1);
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
+        lp.setMargins(dp(4),dp(8),dp(4),dp(8));root.addView(card,lp);
+        card.setBackground(surfaceColor(0xff181e2b,22));
+        card.setPadding(dp(18),dp(10),dp(18),dp(18));
+        card.addView(section(title),-1,-2);return card;
+    }
     void paint(Button b,int color){
-        GradientDrawable bg=new GradientDrawable();bg.setColor(color);bg.setCornerRadius(dp(16));b.setBackground(bg);
+        b.setBackground(surfaceColor(color,14));
         b.setTextColor(Color.luminance(color)>.42?ink:Color.WHITE);
     }
     Button button(String s,Runnable fn){
-        Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextSize(14);b.setPadding(4,2,4,2);
+        Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextSize(14);b.setPadding(dp(4),dp(2),dp(4),dp(2));
+        b.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+        b.setLetterSpacing(0);b.setMinHeight(dp(48));
+        b.setForeground(new android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(0x35ffffff),null,surfaceColor(Color.WHITE,14)));
         paint(b,panel);b.setOnClickListener(v->{Settings.feedback(this,v);fn.run();});return b;
     }
     void page(){
@@ -120,19 +141,33 @@ public class Main extends Activity {
     void home(String msg){
         trail.clear();stage=false;Console.screen(this,false);
         if(link!=null){Settings.stop(this);pendingPage=-1;}stopSearch();retries=0;retryAt=0;stopCamera();dashboard.clear();dashboard=new Panel(this);revision=-1;link=null;busy=false;tracking=false;state=null;shown=-1;profile=0;automatic=false;page();
-        TextView logo=text("▰  Pulse Deck",31);logo.setTextColor(lime);root.addView(logo);
-        root.addView(text(msg,16));Button scan=button("Scan QR code",this::scan);paint(scan,lime);root.addView(scan,-1,dp(60));
+        LinearLayout hero=row();
+        ImageView mark=new ImageView(this);mark.setImageResource(R.drawable.icon);
+        hero.addView(mark,dp(40),dp(40));
+        TextView logo=text("  Pulse Deck",27);logo.setTypeface(Typeface.DEFAULT_BOLD);hero.addView(logo);
+        LinearLayout wifi=connectCard("WI-FI   /   PAIR A PC");
+        TextView guide=text(msg,16);guide.setGravity(Gravity.START);guide.setLineSpacing(dp(3),1);
+        guide.setPadding(0,0,0,dp(18));wifi.addView(guide,-1,-2);
+        Button scan=button("Scan QR code",this::scan);paint(scan,lime);wifi.addView(scan,-1,dp(56));
         String stored=Identity.prefs(this).getString("computer","");
         if(!stored.isEmpty()){
-            root.addView(button("Reconnect saved PC",()->connect(stored)),-1,dp(50));
-            root.addView(button("Saved PCs · "+Computers.saved(this).size(),()->Computers.show(this)),-1,dp(50));
+            LinearLayout saved=row();
+            add(saved,button("Reconnect saved PC",()->connect(stored)),3,56);
+            add(saved,button("Saved PCs · "+Computers.saved(this).size(),()->Computers.show(this)),2,56);
         }
         discovery=new Discovery(this);
         if(visible)discovery.begin();
-        root.addView(button("Check for updates",()->updates.check(true)),-1,dp(48));
-        root.addView(text("Direct USB  ·  USB.cmd",15));
-        EditText input=new EditText(this);input.setHint("8-character PC code");input.setSingleLine();root.addView(input,-1,-2);
-        root.addView(button("Connect by cable",()->connect(new JSONArray().put("http://127.0.0.1:8766").put(input.getText().toString().trim()).put("").toString())),-1,dp(56));
+        LinearLayout usb=connectCard("USB   /   DIRECT CABLE");
+        TextView hint=text("Run USB.cmd on your PC, then enter the code.",15);
+        hint.setGravity(Gravity.START);hint.setPadding(0,0,0,dp(6));usb.addView(hint,-1,-2);
+        EditText input=new EditText(this);input.setHint("8-character PC code");input.setSingleLine();
+        input.setTextSize(17);input.setTextColor(Color.WHITE);input.setHintTextColor(0xffaab6cc);
+        input.setBackground(surfaceColor(ink,12));input.setPadding(dp(14),0,dp(14),0);
+        LinearLayout.LayoutParams field=new LinearLayout.LayoutParams(-1,dp(54));
+        field.setMargins(0,dp(6),0,dp(12));usb.addView(input,field);
+        usb.addView(button("Connect by cable",()->connect(new JSONArray().put("http://127.0.0.1:8766").put(input.getText().toString().trim()).put("").toString())),-1,dp(56));
+        Button updatesButton=button("Check for updates",()->updates.check(true));
+        paint(updatesButton,ink);updatesButton.setTextColor(lime);root.addView(updatesButton,-1,dp(48));
     }
     void connect(String code){
         stopSearch();try{link=new Link(code);}catch(Exception e){home("Invalid code. Scan the QR from Pulse Studio.");return;}
@@ -144,10 +179,14 @@ public class Main extends Activity {
         readAlerts.clear();lastVolume.clear();fileTarget=null;link=current;afterEdit=-1;page();
         link.preferWifi=Identity.prefs(this).getBoolean(QuickDock.key(this)+".wifi",false);
         LinearLayout top=row();
-        TextView brand=text("▰ Pulse",16);brand.setOnClickListener(v->QuickDock.show(this,floating==null));brand.setTypeface(Typeface.DEFAULT_BOLD);add(top,brand,2,52);add(top,button("Stage",()->stageMode(true)),2,46);
+        TextView brand=text("Pulse",15);
+        android.graphics.drawable.Drawable mark=getDrawable(R.drawable.icon);
+        mark.setBounds(0,0,dp(22),dp(22));brand.setCompoundDrawables(mark,null,null,null);
+        brand.setContentDescription("Toggle floating controls");brand.setOnClickListener(v->QuickDock.show(this,floating==null));brand.setTypeface(Typeface.DEFAULT_BOLD);add(top,brand,2,52);add(top,button("Stage",()->stageMode(true)),2,46);
         status=text("Pairing…",13);status.setOnClickListener(v->{
             if(retries>0&&!busy){retryAt=0;run("state");}else Computers.show(this);
-        });add(top,status,2,56);add(top,button("⚙",()->Settings.show(this)),1,48);
+        });add(top,status,2,56);Button settings=button("⚙",()->Settings.show(this));
+        settings.setTextSize(20);settings.setContentDescription("Settings");add(top,settings,1,48);
 
         LinearLayout context=row();
         up=button("← Back",()->goUp());add(context,up,2,44);up.setVisibility(View.GONE);
@@ -230,7 +269,7 @@ public class Main extends Activity {
                         dashboard.images=media.optJSONObject("assets");
                     }
                     samples++;totalMs+=ms;peakMs=Math.max(peakMs,ms);
-                    if(state==null&&!"2.4".equals(response.optString("version")))
+                    if(state==null&&!"2.5".equals(response.optString("version")))
                         Toast.makeText(this,"PC and Android versions differ. Update both to the same release.",Toast.LENGTH_LONG).show();
                     state=response;dashboard.sample(response);refresh();
                     if(response.has("notice"))Toast.makeText(this,response.optString("notice"),Toast.LENGTH_LONG).show();
@@ -300,7 +339,10 @@ public class Main extends Activity {
                 JSONArray styles=design.getJSONArray("tiles").getJSONArray(profile);
                 boolean light="Light".equals(design.optString("theme"));
                 theme(root,light);
-                Console.card(this,audioCard,light?0xeef1f5fa:0xce1c202a);
+                audioCard.setBackground(surfaceColor(light?0xf5f1f5fa:0xed181e2b,20));
+                android.content.res.ColorStateList tint=android.content.res.ColorStateList.valueOf(dialColor);
+                slider.setProgressTintList(tint);slider.setThumbTintList(tint);
+                slider.setContentDescription("Master volume");
                 slider.setProgressTintList(android.content.res.ColorStateList.valueOf(accent));
                 slider.setThumbTintList(android.content.res.ColorStateList.valueOf(accent));
                 if(!eco()){grid.setAlpha(.55f);grid.animate().alpha(1f).setDuration(160).start();}
@@ -318,7 +360,7 @@ public class Main extends Activity {
             }
             JSONObject m=state.getJSONObject("metrics");
             stats.setText("CPU "+m.getInt("cpu")+"%    ·    RAM "+m.getInt("ram")+"%    ·    GPU "+(m.isNull("gpu")?"—":m.getInt("gpu")+"%"));
-        }catch(Exception e){home("Use Pulse Deck 2.4 on your PC.");}
+        }catch(Exception e){home("Use Pulse Deck 2.5 on your PC.");}
     }
     SeekBar.OnSeekBarChangeListener listener(String name){
         return new SeekBar.OnSeekBarChangeListener(){

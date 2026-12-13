@@ -1,19 +1,17 @@
-PULSE DECK 2.4    |    WINDOWS x64 + ANDROID 9 OR NEWER
+PULSE DECK 2.5    |    WINDOWS x64 + ANDROID 9 OR NEWER
 
-VERSION 2.4
-If upgrading, quit 2.3 and copy %LOCALAPPDATA%\PulseDeck\pulse.sqlite3
-to a safe place before installing. Older builds cannot render the new
-page and widget formats. Uninstall 2.3 before installing the new version
-to prevent overlapping Start menu shortcuts. Keep the existing Android
-app installed to update it with this development APK.
+NEW IN 2.5   |   INTERFACE REFRESH
 
-NEW IN 2.4   |   RELEASE CANDIDATE
+Studio separates page navigation, editing tools and the tile inspector.
+On Android, choose the Wi-Fi card for QR pairing or the USB card for
+a direct cable connection. Your saved dashboard format is unchanged.
 
-Install 2.4 on both devices manually once. Earlier releases do not poll
-GitHub. Export the dashboard and quit the Windows tray app first. Remove
-the version-specific Windows 2.3 installation before installing 2.4.
-Starting with 2.4, Windows uses a shared installation folder for future
-in-place updates. Keep Android app data and use the same APK signing key.
+Upgrade both devices together. Export your dashboard and quit Pulse
+from the Windows tray. Back up %LOCALAPPDATA%\PulseDeck\pulse.sqlite3.
+Install over 2.4 on Windows and Android. If upgrading from Windows 2.3,
+uninstall that version first. Keep your Android app data.
+
+UPDATE CHECKS   |   INTRODUCED IN 2.4
 
 Windows checks GitHub on launch and about every six hours while running.
 In Studio use Check release > Check GitHub now. Windows can download
@@ -681,7 +679,7 @@ the other link on a failed status read. If a command fails during a switch, chec
 the PC before tapping again. The app does not retry actions. Without ADB,
 use Wi-Fi or USB tethering. Only enable debugging on a trusted computer.
 
-STUDIO 2.4
+STUDIO 2.5
 Export your current dashboard before trying one of five templates.
 Review the draft and use Save to PC. Search the icon library by name
 or category when editing a tile. Symbol appearance depends on device fonts.
@@ -690,7 +688,7 @@ or APK. Keep the original filename. Verification runs locally. It checks
 the signature and package hash. The local verifier does not download
 or install updates. Install verified packages manually.
 Restore Studio-Pro.json to try a light dashboard. Export your current
-layout first. Studio accepts backups from 0.5 through 2.4. New backups
+layout first. Studio accepts backups from 0.5 through 2.5. New backups
 include shortcuts and the list of enabled packs. Review imported actions
 before saving. Use Save to PC to publish edits.
 
@@ -779,7 +777,7 @@ user. Python and dependencies are included. The installer is unsigned.
 It adds Pulse Deck to the Start menu, starts the tray service, and opens
 Studio in an Edge app window (or your default browser). To remove the app,
 quit Pulse first and use Windows Installed apps. Your data is retained in
-%LOCALAPPDATA%\PulseDeck. Existing 0.3 to 2.3 layouts are reused.
+%LOCALAPPDATA%\PulseDeck. Existing 0.3 to 2.4 layouts are reused.
 
 Install the development-signed APK on Android. Only install packages from
 a source you trust. Wi-Fi and USB tethering use the regular Pulse shortcut.

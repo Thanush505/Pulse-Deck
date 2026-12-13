@@ -1,4 +1,4 @@
-"""Pulse 2.4. All PC actions and database work run in order on one thread."""
+"""Pulse 2.5. All PC actions and database work run in order on one thread."""
 import argparse
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
