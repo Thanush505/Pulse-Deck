@@ -2,7 +2,11 @@
 
 Turn an Android phone or tablet into a customizable control panel for a Windows PC. Build a dashboard in Studio, pair the phone, then use touch controls to run shortcuts, adjust app volume, or switch virtual desktops.
 
-**v2.4 release candidate** · Windows x64 · Android 9+ · Wi-Fi and USB
+**v2.4** · Windows x64 · Android 9+ · Wi-Fi and USB
+
+[Download the complete kit](https://github.com/Thanush505/Pulse-Deck/releases/download/v2.4/PulseDeck-2.4-Kit.zip) · [Windows installer](https://github.com/Thanush505/Pulse-Deck/releases/download/v2.4/PulseDeck-2.4-Setup.exe) · [Android APK](https://github.com/Thanush505/Pulse-Deck/releases/download/v2.4/PulseDeck-2.4.apk) · [Release notes](https://github.com/Thanush505/Pulse-Deck/releases/tag/v2.4)
+
+Install both apps to get started. The Windows installer is unsigned and the APK is development-signed. Physical-device testing is pending.
 
 ![Command Desk in Studio showing desktop shortcuts, CPU and RAM graphs, and a volume dial with sample data](docs/dashboard.png)
 
@@ -26,7 +30,7 @@ Open the **Studio link** printed in the terminal. Choose **Templates → Command
 
 ## Connect a phone to Windows
 
-This repository contains source code. Build the Android APK using the [build instructions](BUILD.txt) and install it on your phone. Windows can run directly from source.
+For the packaged apps, install both downloads above, launch Pulse Deck on Windows, connect both devices to the same private Wi-Fi network and continue with step 3. To build from source, follow the [Android build instructions](BUILD.txt) and start at step 1.
 
 1. Install 64-bit Python 3.12 with the Windows Python launcher. Clone or download this repository and extract it if needed.
 2. Connect both devices to the same private Wi-Fi network. Run **Start.cmd** on Windows. The first run creates a virtual environment and installs dependencies.
