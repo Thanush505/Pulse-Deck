@@ -4,7 +4,7 @@ Turn an Android phone or tablet into a customizable control panel for a Windows 
 
 **v2.4** · Windows x64 · Android 9+ · Wi-Fi and USB
 
-[Download the complete kit](https://github.com/Thanush505/Pulse-Deck/releases/download/v2.4/PulseDeck-2.4-Kit.zip) · [Windows installer](https://github.com/Thanush505/Pulse-Deck/releases/download/v2.4/PulseDeck-2.4-Setup.exe) · [Android APK](https://github.com/Thanush505/Pulse-Deck/releases/download/v2.4/PulseDeck-2.4.apk) · [Release notes](https://github.com/Thanush505/Pulse-Deck/releases/tag/v2.4)
+[Download the complete kit](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/c79f2d5e05c64281a7a35018a68e0c640204b6b5/PulseDeck-2.4-Kit.zip) · [Windows installer](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/c79f2d5e05c64281a7a35018a68e0c640204b6b5/PulseDeck-2.4-Setup.exe) · [Android APK](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/c79f2d5e05c64281a7a35018a68e0c640204b6b5/PulseDeck-2.4.apk) · [Release notes](https://github.com/Thanush505/Pulse-Deck/releases/tag/v2.4)
 
 Install both apps to get started. The Windows installer is unsigned and the APK is development-signed. Physical-device testing is pending.
 
