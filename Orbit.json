@@ -1,0 +1,410 @@
+{
+  "format": 10,
+  "design": {
+    "background": "#111822",
+    "accent": "#a1f4df",
+    "macros": {},
+    "tiles": [
+      [
+        {
+          "icon": "⧉",
+          "size": 1,
+          "color": "#20534f",
+          "rect": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 1,
+          "animation": "None",
+          "image": "",
+          "label": "Copy",
+          "radius": 22,
+          "double": "Paste",
+          "hold": "Select all"
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#46385e",
+          "rect": [
+            5,
+            0,
+            4,
+            5
+          ],
+          "channel": "",
+          "kind": "Now playing",
+          "target": 1,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "radius": 22,
+          "double": "",
+          "hold": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#244666",
+          "rect": [
+            9,
+            0,
+            3,
+            5
+          ],
+          "channel": "",
+          "kind": "Radial",
+          "target": 1,
+          "animation": "None",
+          "image": "",
+          "label": "Quick tools",
+          "radius": 22,
+          "double": "",
+          "hold": ""
+        },
+        {
+          "icon": "↓",
+          "size": 1,
+          "color": "#293748",
+          "rect": [
+            0,
+            5,
+            3,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 1,
+          "animation": "None",
+          "image": "",
+          "label": "Save",
+          "radius": 22,
+          "double": "",
+          "hold": ""
+        },
+        {
+          "icon": "⌗",
+          "size": 1,
+          "color": "#293748",
+          "rect": [
+            3,
+            5,
+            3,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 1,
+          "animation": "None",
+          "image": "",
+          "label": "Capture",
+          "radius": 22,
+          "double": "",
+          "hold": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#583d34",
+          "rect": [
+            6,
+            5,
+            6,
+            4
+          ],
+          "channel": "",
+          "kind": "Alerts",
+          "target": 1,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "radius": 22,
+          "double": "",
+          "hold": ""
+        },
+        {
+          "icon": "✎",
+          "size": 1,
+          "color": "#293748",
+          "rect": [
+            0,
+            9,
+            3,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 1,
+          "animation": "None",
+          "image": "",
+          "label": "Notes",
+          "radius": 22,
+          "double": "",
+          "hold": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#213b48",
+          "rect": [
+            3,
+            9,
+            5,
+            4
+          ],
+          "channel": "",
+          "kind": "CPU",
+          "target": 1,
+          "animation": "None",
+          "image": "",
+          "label": "Processor",
+          "radius": 22,
+          "double": "",
+          "hold": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#29413f",
+          "rect": [
+            8,
+            9,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Volume",
+          "target": 1,
+          "animation": "None",
+          "image": "",
+          "label": "Master",
+          "radius": 22,
+          "double": "",
+          "hold": ""
+        }
+      ],
+      [
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#282932",
+          "rect": [
+            0,
+            0,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "radius": 16,
+          "double": "",
+          "hold": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#282932",
+          "rect": [
+            4,
+            0,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "radius": 16,
+          "double": "",
+          "hold": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#282932",
+          "rect": [
+            8,
+            0,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "radius": 16,
+          "double": "",
+          "hold": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#282932",
+          "rect": [
+            0,
+            4,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "radius": 16,
+          "double": "",
+          "hold": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#282932",
+          "rect": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "radius": 16,
+          "double": "",
+          "hold": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#282932",
+          "rect": [
+            8,
+            4,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "radius": 16,
+          "double": "",
+          "hold": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#282932",
+          "rect": [
+            0,
+            8,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "radius": 16,
+          "double": "",
+          "hold": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#282932",
+          "rect": [
+            4,
+            8,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "radius": 16,
+          "double": "",
+          "hold": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#282932",
+          "rect": [
+            8,
+            8,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "radius": 16,
+          "double": "",
+          "hold": ""
+        }
+      ]
+    ],
+    "theme": "Dark",
+    "recorded": {},
+    "installed": [],
+    "rules": {},
+    "pages": [
+      "Work",
+      "Writing"
+    ],
+    "wallpaper": "",
+    "assets": {},
+    "profiles": {},
+    "gap": 12
+  },
+  "layouts": [
+    [
+      "Copy",
+      "Play / pause",
+      "Find",
+      "Save",
+      "Screenshot",
+      "Paste",
+      "Notes",
+      "Undo",
+      "Mute"
+    ],
+    [
+      "Save",
+      "Find",
+      "Undo",
+      "Copy",
+      "Paste",
+      "Select all",
+      "New tab",
+      "Reopen tab",
+      "Clipboard"
+    ]
+  ]
+}

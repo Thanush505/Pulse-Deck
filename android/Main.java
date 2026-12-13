@@ -1,0 +1,449 @@
+package app.pulsedeck.control;
+
+import android.app.*;
+import android.os.*;
+import android.view.*;
+import android.graphics.*;
+import android.graphics.drawable.GradientDrawable;
+import android.widget.*;
+import android.hardware.Camera;
+import org.json.*;
+import java.util.concurrent.*;
+import com.google.zxing.*;
+import com.google.zxing.common.HybridBinarizer;
+import com.google.zxing.qrcode.QRCodeReader;
+
+public class Main extends Activity {
+    final Sounds sounds=new Sounds();
+    final Handler ui=new Handler(Looper.getMainLooper());
+    final ExecutorService worker=Executors.newSingleThreadExecutor();
+    LinearLayout root,more,quick,floating;
+    FrameLayout surface;
+    int afterEdit=-1;
+    Board grid;
+    final java.util.ArrayDeque<Integer> trail=new java.util.ArrayDeque<>();
+    boolean kiosk,stage,previousKiosk;
+    LinearLayout stageBar;
+    TextView stageName;
+    void stageMode(boolean on){
+        if(on==stage)return;
+        if(on)previousKiosk=kiosk;
+        stage=on;
+        Console.screen(this,on||previousKiosk);
+        for(int i=0;i<root.getChildCount();i++){
+            View child=root.getChildAt(i);
+            boolean show=child==grid||(child==stageBar?on:!on);
+            child.setVisibility(show?View.VISIBLE:View.GONE);
+        }
+        root.setPadding(dp(on?6:12),dp(on?2:16),dp(on?6:12),dp(on?2:16));
+        grid.requestLayout();
+        ((ScrollView)root.getParent()).scrollTo(0,0);
+        refresh();
+    }
+    void turn(int offset){
+        if(state==null)return;
+        int n=state.optJSONObject("design").optJSONArray("pages").length();
+        choose((profile+n+offset)%n);
+    }
+    TextView headline;
+    Button up;
+    LinearLayout audioCard;
+    Panel dashboard=new Panel(this);
+    TextView status,stats,volume;
+    Button work,writing,auto;
+    SeekBar slider;
+    Dial dial;
+    Camera camera;
+    Link link,fileTarget;
+    final java.util.Set<String> readAlerts=new java.util.HashSet<>();
+    final java.util.Map<String,Integer> lastVolume=new java.util.HashMap<>();
+    Discovery discovery;
+    int retries=0;
+    long retryAt=0;
+    void stopSearch(){if(discovery!=null){discovery.stop();discovery=null;}}
+    JSONObject state;
+    boolean busy,visible,automatic,tracking,scanning;
+    int profile,revision=-1,shown=-1;
+    int dialColor=0xffcffb78,lime=0xffcffb78,ink=0xff101114,panel=0xff282932;
+    int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
+    LinearLayout box(int orientation){
+        LinearLayout l=new LinearLayout(this);l.setOrientation(orientation);l.setGravity(Gravity.CENTER);return l;
+    }
+    LinearLayout row(){LinearLayout l=box(0);root.addView(l,-1,-2);return l;}
+    void add(LinearLayout parent,View view,int weight,int height){
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(height),weight);
+        p.setMargins(dp(4),dp(4),dp(4),dp(4));parent.addView(view,p);
+    }
+    TextView text(String s,int size){
+        TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(Color.WHITE);
+        t.setGravity(Gravity.CENTER);t.setPadding(0,dp(10),0,dp(10));return t;
+    }
+    void paint(Button b,int color){
+        GradientDrawable bg=new GradientDrawable();bg.setColor(color);bg.setCornerRadius(dp(16));b.setBackground(bg);
+        b.setTextColor(Color.luminance(color)>.42?ink:Color.WHITE);
+    }
+    Button button(String s,Runnable fn){
+        Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextSize(14);b.setPadding(4,2,4,2);
+        paint(b,panel);b.setOnClickListener(v->{Settings.feedback(this,v);fn.run();});return b;
+    }
+    void page(){
+        root=box(1);root.setPadding(dp(12),dp(16),dp(12),dp(16));
+        ScrollView scroll=new ScrollView(this);scroll.addView(root);scroll.setBackgroundColor(ink);
+        scroll.setOnApplyWindowInsetsListener((v,i)->{
+            v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;
+        });
+        floating=null;surface=new FrameLayout(this);surface.addView(scroll,-1,-1);
+        setContentView(surface);
+    }
+    public void onCreate(Bundle b){
+        super.onCreate(b);sounds.load(this,false);
+        if("app.pulsedeck.control.SWITCH".equals(getIntent().getAction())){
+            if(MonitorService.running&&MonitorService.connection!=null)showController(MonitorService.connection);
+            else home("Choose a PC or pair a new one.");
+            Computers.show(this);return;
+        }
+        pendingPage=getIntent().getIntExtra("page",-1);
+        if(MonitorService.running&&MonitorService.connection!=null){
+            showController(MonitorService.connection);return;
+        }
+        String saved=Identity.prefs(this).getString("computer","");
+        if(!saved.isEmpty())connect(saved);else {home("Scan the private QR in Pulse Studio → Pair phone.");Features.setup(this);}
+    }
+    int pendingPage=-1;
+    protected void onNewIntent(android.content.Intent intent){
+        super.onNewIntent(intent);
+        if("app.pulsedeck.control.SWITCH".equals(intent.getAction())){Computers.show(this);return;}
+        int p=intent.getIntExtra("page",-1);
+        if(p==0||p==1){if(state!=null)choose(p);else pendingPage=p;}
+    }
+    void home(String msg){
+        trail.clear();stage=false;Console.screen(this,false);
+        if(link!=null){Settings.stop(this);pendingPage=-1;}stopSearch();retries=0;retryAt=0;stopCamera();dashboard.clear();dashboard=new Panel(this);revision=-1;link=null;busy=false;tracking=false;state=null;shown=-1;profile=0;automatic=false;page();
+        TextView logo=text("▰  Pulse Deck",31);logo.setTextColor(lime);root.addView(logo);
+        root.addView(text(msg,16));Button scan=button("Scan QR code",this::scan);paint(scan,lime);root.addView(scan,-1,dp(60));
+        String stored=Identity.prefs(this).getString("computer","");
+        if(!stored.isEmpty()){
+            root.addView(button("Reconnect saved PC",()->connect(stored)),-1,dp(50));
+            root.addView(button("Saved PCs · "+Computers.saved(this).size(),()->Computers.show(this)),-1,dp(50));
+        }
+        discovery=new Discovery(this);
+        if(visible)discovery.begin();
+        root.addView(text("Direct USB  ·  USB.cmd",15));
+        EditText input=new EditText(this);input.setHint("8-character PC code");input.setSingleLine();root.addView(input,-1,-2);
+        root.addView(button("Connect by cable",()->connect(new JSONArray().put("http://127.0.0.1:8766").put(input.getText().toString().trim()).put("").toString())),-1,dp(56));
+    }
+    void connect(String code){
+        stopSearch();try{link=new Link(code);}catch(Exception e){home("Invalid code. Scan the QR from Pulse Studio.");return;}
+        showController(link);
+    }
+    long totalMs,peakMs,samples,errors;
+    void showController(Link current){
+        totalMs=peakMs=samples=errors=0;
+        readAlerts.clear();lastVolume.clear();fileTarget=null;link=current;afterEdit=-1;page();
+        link.preferWifi=Identity.prefs(this).getBoolean(QuickDock.key(this)+".wifi",false);
+        LinearLayout top=row();
+        TextView brand=text("▰ Pulse",16);brand.setOnClickListener(v->QuickDock.show(this,floating==null));brand.setTypeface(Typeface.DEFAULT_BOLD);add(top,brand,2,52);add(top,button("Stage",()->stageMode(true)),2,46);
+        status=text("Pairing…",13);status.setOnClickListener(v->{
+            if(retries>0&&!busy){retryAt=0;run("state");}else Computers.show(this);
+        });add(top,status,2,56);add(top,button("⚙",()->Settings.show(this)),1,48);
+
+        LinearLayout context=row();
+        up=button("← Back",()->goUp());add(context,up,2,44);up.setVisibility(View.GONE);
+        headline=text("Connecting",22);headline.setGravity(Gravity.CENTER_VERTICAL);headline.setTypeface(Typeface.DEFAULT_BOLD);add(context,headline,5,48);
+        add(context,button("Present",()->new Presenter(this)),2,44);
+        quick=row();Shortcuts.bar(this);
+        LinearLayout nav=row();
+        work=button("Work",()->choose(0));writing=button("Writing",()->choose(1));auto=button("Auto",()->{trail.clear();automatic=!automatic;refresh();});
+        for(Button b:new Button[]{work,writing,auto})add(nav,b,1,48);
+        HorizontalScrollView strip=new HorizontalScrollView(this);
+        more=box(0);strip.addView(more);root.addView(strip,-1,-2);
+        stageBar=row();stageBar.setVisibility(View.GONE);
+        add(stageBar,button("‹",()->turn(-1)),1,42);
+        stageName=text("",15);stageName.setTypeface(Typeface.DEFAULT_BOLD);add(stageBar,stageName,4,42);
+        add(stageBar,button("›",()->turn(1)),1,42);
+        add(stageBar,button("Exit",()->stageMode(false)),2,42);
+        grid=new Board(this);root.addView(grid,-1,-2);
+        audioCard=box(1);
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(dp(4),dp(14),dp(4),dp(4));
+        root.addView(audioCard,lp);audioCard.setPadding(dp(10),dp(6),dp(10),dp(6));
+        LinearLayout sound=box(0);audioCard.addView(sound,-1,-2);dial=new Dial();add(sound,dial,2,74);
+        volume=text("—",18);volume.setTypeface(Typeface.DEFAULT_BOLD);add(sound,volume,2,56);
+        add(sound,button("Mute",()->run("Mute")),2,50);add(sound,button("Mixer",this::mixer),2,50);
+        slider=new SeekBar(this);slider.setMax(100);audioCard.addView(slider,-1,dp(46));slider.setOnSeekBarChangeListener(listener(null));
+        stats=text("",14);stats.setOnClickListener(v->Insights.show(this,"CPU"));root.addView(stats);run("state");
+    }
+    void disconnect(){
+        Link old=link;home("Disconnected. Scan again to reconnect.");
+        if(old!=null&&old.paired())worker.execute(()->{try{old.send("/logout","logout");}catch(Exception ignored){}});
+    }
+    boolean lowPower;
+    boolean eco(){return Identity.prefs(this).getBoolean("eco",false)||lowPower;}
+    void powerMode(){
+        BatteryManager battery=getSystemService(BatteryManager.class);
+        PowerManager power=getSystemService(PowerManager.class);
+        boolean next=DeckMath.slow(false,Identity.prefs(this).getBoolean("autoPower",true),
+                battery==null?-1:battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY),
+                battery!=null&&battery.isCharging(),power!=null&&power.isPowerSaveMode());
+        if(next!=lowPower){lowPower=next;shown=-1;if(state!=null&&!tracking)refresh();}
+    }
+    void choose(int n){trail.clear();automatic=false;profile=n;refresh();}
+    void enter(int n){
+        if(n==profile)return;
+        if(trail.size()>=24)trail.removeFirst();
+        trail.addLast(profile);profile=n;automatic=false;refresh();
+    }
+    void goUp(){if(!trail.isEmpty()){profile=trail.removeLast();refresh();}}
+    public void onBackPressed(){
+        if(stage){stageMode(false);return;}
+        if(kiosk){Console.screen(this,false);return;}
+        if(!trail.isEmpty()){goUp();return;}
+        super.onBackPressed();
+    }
+    public void onWindowFocusChanged(boolean focus){
+        super.onWindowFocusChanged(focus);
+        if(focus&&kiosk)Console.screen(this,true);
+    }
+    void run(String action){request("/run",action);}
+    void request(String path,String action){
+        if(link==null)return;
+        if(retries>0&&(!action.equals("state")||SystemClock.elapsedRealtime()<retryAt)){
+            if(!action.equals("state"))Toast.makeText(this,"Reconnecting · action not sent",Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if(busy){if(!action.equals("state"))Toast.makeText(this,"Busy · retry",Toast.LENGTH_SHORT).show();return;}
+        busy=true;Link current=link;int lastRevision=revision;JSONObject previous=state;
+        worker.execute(()->{
+            try{
+                JSONObject response=current.dashboard(path,action,lastRevision);
+                if(response.optBoolean("compact")){
+                    if(previous==null||response.getInt("revision")!=lastRevision)throw new java.io.IOException();
+                    for(String name:new String[]{"design","layouts","actions"})response.put(name,previous.get(name));
+                }
+                long ms=current.latency;
+                JSONObject media=lastRevision!=response.getInt("revision")?current.send("/assets","state"):null;
+                ui.post(()->{if(current==link){
+                    busy=false;retries=0;retryAt=0;
+                    if(media!=null){
+                        if(media.optInt("revision")!=response.optInt("revision")){run("state");return;}
+                        dashboard.images=media.optJSONObject("assets");
+                    }
+                    samples++;totalMs+=ms;peakMs=Math.max(peakMs,ms);
+                    if(state==null&&!"2.3".equals(response.optString("version")))
+                        Toast.makeText(this,"PC and Android versions differ. Update both to the same release.",Toast.LENGTH_LONG).show();
+                    state=response;dashboard.sample(response);refresh();
+                    if(response.has("notice"))Toast.makeText(this,response.optString("notice"),Toast.LENGTH_LONG).show();
+                }});
+            }catch(Exception e){
+                ui.post(()->{
+                    if(current!=link)return;
+                    busy=false;
+                    if((state==null&&(current.device.isEmpty()||retries>=3||!(e instanceof java.io.IOException)||String.valueOf(e.getMessage()).startsWith("PC response")))||e instanceof javax.net.ssl.SSLHandshakeException||"PC response 401".equals(e.getMessage())){
+                        home("Check the PC and pair again.");return;
+                    }
+                    if(e.getMessage()!=null&&e.getMessage().startsWith("PC response")){
+                        retries=0;retryAt=0;
+                        Toast.makeText(this,"PC rejected request",Toast.LENGTH_SHORT).show();return;
+                    }
+                    errors++;retries++;
+                    retryAt=SystemClock.elapsedRealtime()+DeckMath.delay(retries);
+                    status.setText("Tap to retry · "+current.route());
+                    stageName.setText("Reconnecting · "+retries);
+                    if(!action.equals("state"))Toast.makeText(this,"Connection lost · check PC before retrying",Toast.LENGTH_LONG).show();
+                    if(visible){ui.removeCallbacks(poll);ui.postDelayed(poll,DeckMath.delay(retries));}
+                });
+            }
+        });
+    }
+    void theme(View v,boolean light){
+        if(v instanceof TextView && !(v instanceof Button))((TextView)v).setTextColor(light?ink:Color.WHITE);
+        if(v instanceof ViewGroup){
+            ViewGroup group=(ViewGroup)v;
+            for(int i=0;i<group.getChildCount();i++)theme(group.getChildAt(i),light);
+        }
+    }
+    public void onConfigurationChanged(android.content.res.Configuration config){
+        super.onConfigurationChanged(config);
+        LayoutPrefs.apply(this);refresh();
+        if(grid!=null)grid.requestLayout();
+        if(floating!=null)surface.post(()->{if(floating!=null)QuickDock.show(this,true);});
+    }
+    void refresh(){
+        if(state==null)return;
+        try{
+            status.setText((state.optBoolean("demo")?"Demo":link.route())+" · "+Board.battery(this));
+            if(revision==-1&&pendingPage==-1){LayoutPrefs.apply(this);QuickDock.startup(this);}
+            if(afterEdit>=0&&state.optInt("revision")!=revision){profile=afterEdit;afterEdit=-1;trail.clear();}
+            if(pendingPage==0||pendingPage==1){profile=pendingPage;automatic=false;pendingPage=-1;}
+            if(automatic){
+                if(!state.isNull("autoProfile"))profile=state.getInt("autoProfile");
+                else if(Identity.prefs(this).getBoolean("autoHome",false))profile=0;
+            }
+            JSONObject design=state.getJSONObject("design");
+            JSONArray pages=design.getJSONArray("pages");
+            if(profile>=pages.length())profile=0;
+            int accent=Color.parseColor(design.getString("accent"));
+            if(revision!=state.getInt("revision"))trail.clear();
+            up.setVisibility(trail.isEmpty()?View.GONE:View.VISIBLE);
+            headline.setText(pages.getString(profile));
+            String context=automatic?" · "+state.optString("autoReason","Auto"):"";
+            headline.setContentDescription(pages.getString(profile)+context);
+            stageName.setText(pages.getString(profile)+context+"   ·   "+(profile+1)+"/"+pages.length()+"   ·   "+link.route());
+            if(dialColor!=accent||shown!=profile||auto.isSelected()!=automatic||revision!=state.getInt("revision")){
+                dialColor=accent;auto.setSelected(automatic);paint(work,profile==0?accent:panel);paint(writing,profile==1?accent:panel);paint(auto,automatic?accent:panel);
+            }
+            if(shown!=profile||revision!=state.getInt("revision")){
+                shown=profile;revision=state.getInt("revision");grid.removeAllViews();
+                dashboard.start(design,pages);
+                JSONArray items=state.getJSONArray("layouts").getJSONArray(profile);
+                JSONArray styles=design.getJSONArray("tiles").getJSONArray(profile);
+                boolean light="Light".equals(design.optString("theme"));
+                theme(root,light);
+                Console.card(this,audioCard,light?0xeef1f5fa:0xce1c202a);
+                slider.setProgressTintList(android.content.res.ColorStateList.valueOf(accent));
+                slider.setThumbTintList(android.content.res.ColorStateList.valueOf(accent));
+                if(!eco()){grid.setAlpha(.55f);grid.animate().alpha(1f).setDuration(160).start();}
+                else{grid.animate().cancel();grid.setAlpha(1f);}
+                for(int i=0;i<items.length();i++){
+                    JSONObject t=styles.getJSONObject(i);
+                    View v=java.util.Arrays.asList("App audio","Fader","Master dial").contains(t.optString("kind"))?new Board.Knob(this,t):dashboard.build(t,items.getString(i),pages);
+                    v.setTag(t.getJSONArray("rect"));grid.addView(v);
+                }
+            }
+            for(Runnable update:dashboard.meters)update.run();
+            if(!tracking){
+                int level=state.optInt("volume",0);slider.setProgress(level,!eco());dial.move(level);
+                volume.setText(state.isNull("volume")?"—":state.optBoolean("muted")?"Muted":level+"%");
+            }
+            JSONObject m=state.getJSONObject("metrics");
+            stats.setText("CPU "+m.getInt("cpu")+"%    ·    RAM "+m.getInt("ram")+"%    ·    GPU "+(m.isNull("gpu")?"—":m.getInt("gpu")+"%"));
+        }catch(Exception e){home("Use Pulse Deck 2.3 on your PC.");}
+    }
+    SeekBar.OnSeekBarChangeListener listener(String name){
+        return new SeekBar.OnSeekBarChangeListener(){
+            public void onStartTrackingTouch(SeekBar s){tracking=true;}
+            public void onProgressChanged(SeekBar s,int n,boolean user){
+                if(name==null&&user){dial.stop();dial.level=n;dial.invalidate();volume.setText(n+"%");}
+            }
+            public void onStopTrackingTouch(SeekBar s){
+                tracking=false;
+                if(name==null)run("volume="+s.getProgress());
+                else try{request("/mixer",new JSONObject().put("name",name).put("value",s.getProgress()).toString());}catch(JSONException ignored){}
+            }
+        };
+    }
+    void mixer(){
+        if(state==null)return;
+        LinearLayout list=box(1);ScrollView view=new ScrollView(this);view.addView(list);
+        JSONObject apps=state.optJSONObject("mixer");
+        if(apps.length()==0)list.addView(text("Start PC audio to see active apps.",14));
+        java.util.List<String> active=new java.util.ArrayList<>();
+        apps.keys().forEachRemaining(active::add);
+        String prefix="mix23."+link.hash+".";
+        active.sort(java.util.Comparator.<String>comparingInt(n->Identity.prefs(this).getBoolean(prefix+n,false)?0:1).thenComparing(String.CASE_INSENSITIVE_ORDER));
+        for(String name:active){
+            SeekBar bar=new SeekBar(this);
+            TextView title=text(name+"   "+apps.optInt(name)+"%",15);list.addView(title);
+            bar.setProgress(apps.optInt(name));bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+                public void onStartTrackingTouch(SeekBar v){tracking=true;}
+                public void onProgressChanged(SeekBar v,int n,boolean user){title.setText(name+"   "+n+"%");}
+                public void onStopTrackingTouch(SeekBar v){listener(name).onStopTrackingTouch(v);}
+            });list.addView(bar,-1,dp(44));
+            LinearLayout presets=box(0);
+            for(int level:new int[]{0,25,50,75,100}){
+                add(presets,button(level==0?"Silent":level+"%",()->{
+                    if(busy||retries>0)return;
+                    bar.setProgress(level);listener(name).onStopTrackingTouch(bar);
+                }),1,44);
+            }
+            list.addView(presets);
+            LinearLayout extras=box(0);
+            CheckBox pin=new CheckBox(this);pin.setText("Pin first");pin.setChecked(Identity.prefs(this).getBoolean(prefix+name,false));
+            pin.setOnCheckedChangeListener((v,on)->Identity.prefs(this).edit().putBoolean(prefix+name,on).apply());
+            add(extras,pin,1,48);
+            add(extras,button("Mute / restore",()->{
+                if(busy||retries>0)return;
+                int current=bar.getProgress();
+                if(current>0)lastVolume.put(name,current);
+                if(!lastVolume.containsKey(name)){Share.note(this,"Set a level first");return;}
+                bar.setProgress(current>0?0:lastVolume.get(name));listener(name).onStopTrackingTouch(bar);
+            }),2,48);
+            list.addView(extras);
+        }
+        new AlertDialog.Builder(this).setTitle("App mixer").setView(view).setPositiveButton("Done",null).show();
+    }
+    class Dial extends View{
+        int level,goal=-1;
+        android.animation.ValueAnimator anim;
+        void stop(){if(anim!=null)anim.cancel();goal=-1;}
+        void move(int n){
+            if(goal==n)return;
+            stop();goal=n;
+            if(eco()||level==n){level=n;invalidate();return;}
+            anim=android.animation.ValueAnimator.ofInt(level,n);anim.setDuration(200);
+            anim.addUpdateListener(a->{level=(int)a.getAnimatedValue();invalidate();});anim.start();
+        }
+        Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+        Dial(){super(Main.this);setContentDescription("Master volume");}
+        protected void onDraw(Canvas c){
+            float x=getWidth()/2f,y=getHeight()/2f,r=Math.min(x,y)-dp(7);
+            p.setStrokeWidth(dp(7));p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.ROUND);
+            p.setColor(0xff44464b);c.drawArc(x-r,y-r,x+r,y+r,135,270,false,p);
+            p.setColor(dialColor);c.drawArc(x-r,y-r,x+r,y+r,135,level*2.7f,false,p);
+        }
+        public boolean onTouchEvent(MotionEvent e){
+            getParent().requestDisallowInterceptTouchEvent(true);stop();tracking=true;
+            double a=(Math.toDegrees(Math.atan2(e.getY()-getHeight()/2f,e.getX()-getWidth()/2f))+225)%360;
+            level=a>315?0:Math.min(100,(int)Math.round(a/2.7));invalidate();volume.setText(level+"%");slider.setProgress(level);
+            if(e.getAction()==1){tracking=false;run("volume="+level);}
+            if(e.getAction()==3)tracking=false;
+            return true;
+        }
+    }
+    void scan(){
+        stopSearch();
+        if(checkSelfPermission("android.permission.CAMERA")!=0){requestPermissions(new String[]{"android.permission.CAMERA"},1);return;}
+        page();root.addView(text("Point at the QR in Studio",19));
+        SurfaceView preview=new SurfaceView(this);root.addView(preview,-1,dp(380));
+        root.addView(button("Cancel",()->home("Choose a connection.")),-1,dp(56));
+        preview.getHolder().addCallback(new SurfaceHolder.Callback(){
+            public void surfaceCreated(SurfaceHolder h){
+                try{
+                    camera=Camera.open();Camera.Parameters params=camera.getParameters();
+                    if(params.getSupportedFocusModes().contains("continuous-picture"))params.setFocusMode("continuous-picture");
+                    camera.setParameters(params);camera.setDisplayOrientation(90);
+                    camera.setPreviewDisplay(h);camera.startPreview();camera.setPreviewCallback(Main.this::frame);
+                }catch(Exception e){home("Camera unavailable. Check camera permission.");}
+            }
+            public void surfaceChanged(SurfaceHolder h,int f,int w,int height){}
+            public void surfaceDestroyed(SurfaceHolder h){stopCamera();}
+        });
+    }
+    void frame(byte[] data,Camera source){
+        if(scanning||source!=camera||data==null)return;
+        scanning=true;Camera.Size size=source.getParameters().getPreviewSize();
+        worker.execute(()->{
+            try{
+                PlanarYUVLuminanceSource y=new PlanarYUVLuminanceSource(data,size.width,size.height,0,0,size.width,size.height,false);
+                String code=new QRCodeReader().decode(new BinaryBitmap(new HybridBinarizer(y))).getText();
+                ui.post(()->{if(camera==source){stopCamera();connect(code);}});
+            }catch(Exception ignored){}finally{ui.post(()->scanning=false);}
+        });
+    }
+    void stopCamera(){if(camera!=null){camera.setPreviewCallback(null);camera.stopPreview();camera.release();camera=null;}}
+    protected void onActivityResult(int code,int result,android.content.Intent data){
+        super.onActivityResult(code,result,data);
+        if(code==73){Share.selected(this,result==RESULT_OK&&data!=null?data.getData():null);return;}
+        if(code==72&&result==RESULT_OK&&data!=null&&data.getData()!=null)sounds.importClip(this,data.getData());
+    }
+    public void onRequestPermissionsResult(int id,String[] permissions,int[] results){
+        if(id==2){if(results.length>0&&results[0]==0)Settings.start(this);return;}
+        if(results.length>0&&results[0]==0)scan();else home("Camera permission is needed for QR pairing.");
+    }
+    Runnable poll=new Runnable(){public void run(){if(visible){
+        if(link!=null&&!busy&&!tracking){powerMode();Main.this.run("state");}
+        ui.postDelayed(this,retries>0?Math.max(600,retryAt-SystemClock.elapsedRealtime()):link==null||eco()?5000:1800);
+    }}};
+    protected void onResume(){super.onResume();visible=true;if(retries>0)retryAt=0;ui.removeCallbacks(poll);for(android.graphics.drawable.AnimatedImageDrawable a:dashboard.running)if(!eco())a.start();if(discovery!=null&&!discovery.active)discovery.begin();ui.post(poll);}
+    protected void onPause(){visible=false;for(android.graphics.drawable.AnimatedImageDrawable a:dashboard.running)a.stop();if(discovery!=null)discovery.stop();ui.removeCallbacks(poll);if(camera!=null)home("Scan again when ready.");super.onPause();}
+    protected void onDestroy(){sounds.release();stopSearch();dashboard.clear();stopCamera();link=null;worker.shutdown();super.onDestroy();}
+}

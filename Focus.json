@@ -1,0 +1,354 @@
+{
+  "format": 8,
+  "design": {
+    "background": "#12191e",
+    "accent": "#9ef0d0",
+    "macros": {},
+    "tiles": [
+      [
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#22463f",
+          "rect": [
+            0,
+            0,
+            6,
+            5
+          ],
+          "channel": "",
+          "kind": "Pomodoro",
+          "target": 1,
+          "animation": "None",
+          "image": "",
+          "label": "Focus"
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#253746",
+          "rect": [
+            6,
+            0,
+            3,
+            5
+          ],
+          "channel": "",
+          "kind": "Tasks",
+          "target": 1,
+          "animation": "None",
+          "image": "",
+          "label": "Tasks"
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#253746",
+          "rect": [
+            9,
+            0,
+            3,
+            5
+          ],
+          "channel": "",
+          "kind": "Calendar",
+          "target": 1,
+          "animation": "None",
+          "image": "",
+          "label": "Agenda"
+        },
+        {
+          "icon": "✎",
+          "size": 1,
+          "color": "#293347",
+          "rect": [
+            0,
+            5,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 1,
+          "animation": "None",
+          "image": "",
+          "label": "Notes"
+        },
+        {
+          "icon": "▱",
+          "size": 1,
+          "color": "#293347",
+          "rect": [
+            4,
+            5,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 1,
+          "animation": "None",
+          "image": "",
+          "label": "Files"
+        },
+        {
+          "icon": "↓",
+          "size": 1,
+          "color": "#293347",
+          "rect": [
+            8,
+            5,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 1,
+          "animation": "None",
+          "image": "",
+          "label": "Save"
+        },
+        {
+          "icon": "⧉",
+          "size": 1,
+          "color": "#353045",
+          "rect": [
+            0,
+            9,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 1,
+          "animation": "None",
+          "image": "",
+          "label": "Copy"
+        },
+        {
+          "icon": "▣",
+          "size": 1,
+          "color": "#353045",
+          "rect": [
+            4,
+            9,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 1,
+          "animation": "None",
+          "image": "",
+          "label": "Paste"
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#22463f",
+          "rect": [
+            8,
+            9,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Folder",
+          "target": 1,
+          "animation": "None",
+          "image": "",
+          "label": "Writing"
+        }
+      ],
+      [
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#282932",
+          "rect": [
+            0,
+            0,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#282932",
+          "rect": [
+            4,
+            0,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#282932",
+          "rect": [
+            8,
+            0,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#282932",
+          "rect": [
+            0,
+            4,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#282932",
+          "rect": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#282932",
+          "rect": [
+            8,
+            4,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#282932",
+          "rect": [
+            0,
+            8,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#282932",
+          "rect": [
+            4,
+            8,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#282932",
+          "rect": [
+            8,
+            8,
+            4,
+            4
+          ],
+          "channel": "",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        }
+      ]
+    ],
+    "theme": "Dark",
+    "recorded": {},
+    "installed": [],
+    "rules": {},
+    "pages": [
+      "Work",
+      "Writing"
+    ],
+    "wallpaper": "",
+    "assets": {}
+  },
+  "layouts": [
+    [
+      "Focus toggle",
+      "Focus next",
+      "Focus reset",
+      "Notes",
+      "Files",
+      "Save",
+      "Copy",
+      "Paste",
+      "New tab"
+    ],
+    [
+      "Save",
+      "Find",
+      "Undo",
+      "Copy",
+      "Paste",
+      "Select all",
+      "New tab",
+      "Reopen tab",
+      "Clipboard"
+    ]
+  ]
+}

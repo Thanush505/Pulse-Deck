@@ -1,0 +1,21 @@
+{
+  "shortcuts": {
+    "Bold": "Ctrl+B",
+    "Italic": "Ctrl+I",
+    "New note": "Ctrl+N",
+    "Print": "Ctrl+P",
+    "Address bar": "Ctrl+L",
+    "Save as": "Ctrl+Shift+S"
+  },
+  "macros": {
+    "Copy all": ["Select all", 100, "Copy"],
+    "Save & find": ["Save", 250, "Find"],
+    "Fresh tab": ["New tab", 250, "Address bar"]
+  },
+  "profiles": {
+    "WINWORD.EXE": "Writing",
+    "notepad.exe": "Writing",
+    "explorer.exe": "Work",
+    "EXCEL.EXE": "Work"
+  }
+}

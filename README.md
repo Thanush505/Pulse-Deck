@@ -1,0 +1,84 @@
+# Pulse Deck
+
+Turn an Android phone or tablet into a customizable control panel for a Windows PC. Build a dashboard in Studio, pair the phone, then use touch controls to run shortcuts, adjust app volume, or switch virtual desktops.
+
+**v2.3 release candidate** · Windows x64 · Android 9+ · Wi-Fi and USB
+
+![Command Desk in Studio showing desktop shortcuts, CPU and RAM graphs, and a volume dial with sample data](docs/dashboard.png)
+
+## What you can do
+
+- **Build a dashboard.** Start with a template or design up to eight pages with nine tiles each. Customize icons, colors, gestures, folders, sliders, and dials.
+- **Automate repetitive work.** Combine actions, pauses, and conditional steps. Rehearse a workflow in Studio before sending keystrokes. Enable focus checks to stop when another app takes focus.
+- **Control Windows.** Switch desktops, snap windows, run presentations, adjust per-app audio, and inspect recent CPU, RAM, GPU, and disk readings.
+- **Organize your day.** Track tasks, run focus sessions, and see Studio alerts and overdue tasks on your phone.
+
+## Try Studio without a phone
+
+The demo runs locally with simulated PC controls and a temporary dashboard. From the repository root, use Python 3.12 in a virtual environment.
+
+```sh
+python -m pip install -r requirements.txt
+python deck.py --demo
+```
+
+Open the **Studio link** printed in the terminal. Choose **Templates → Command Desk → Stage preview**. Export any layout you want to keep before stopping the demo with Ctrl+C.
+
+## Connect a phone to Windows
+
+This repository contains source code. Build the Android APK using the [build instructions](BUILD.txt) and install it on your phone. Windows can run directly from source.
+
+1. Install 64-bit Python 3.12 with the Windows Python launcher. Clone or download this repository and extract it if needed.
+2. Connect both devices to the same private Wi-Fi network. Run **Start.cmd** on Windows. The first run creates a virtual environment and installs dependencies.
+3. Allow Pulse Deck through Windows Firewall on private networks only. In Studio, choose **Pair phone** and select the PC's Wi-Fi adapter.
+4. In the Android app, choose **Scan QR code** and scan the QR on your PC. Keep the QR and pairing code private.
+5. For automatic reconnection, request trusted pairing in Android settings. In **Studio → Devices**, compare the device IDs before approving.
+6. Choose a template, review its actions, and select **Save to PC**. Export your existing dashboard before replacing it.
+
+### Choose a connection
+
+| Mode | Windows launcher | Setup |
+| --- | --- | --- |
+| Wi-Fi | [Start.cmd](Start.cmd) | Use the same private network and select the Wi-Fi adapter. |
+| USB tethering | [Start.cmd](Start.cmd) | Connect a data cable, enable USB tethering, and select the tethering adapter. No USB debugging required. |
+| Auto USB + Wi-Fi | [Auto.cmd](Auto.cmd) | Pair over Wi-Fi first. Use one authorized USB phone for automatic switching. |
+| Direct USB | [USB.cmd](USB.cmd) | Uses an HTTP loopback bridge. Trusted HTTPS features are unavailable in this mode. |
+
+Auto and Direct USB require [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools) with `adb` on PATH and USB debugging enabled on a trusted computer. Quit the running Pulse Deck tray app before changing launchers. If a command fails during a connection change, check the PC before repeating it.
+
+## New in v2.3
+
+- Keep up to 12 text clips in the Android clipboard panel, search them, and star favorites. Closing the panel clears the shelf.
+- Pin active apps in the mixer and restore a previously muted level.
+- Configure three floating toolbar shortcuts per PC under **Startup & connection**.
+- Send one document from Android to Studio over a trusted HTTPS connection.
+
+### Send a file
+
+In **Studio → Devices**, choose **Allow file** for your phone. On Android, select **Settings → Send file to PC**. Choose a PDF, PNG, JPEG, or UTF-8 TXT file up to 2 MiB and confirm the destination. Select **Download file** in Studio, verify the saved copy, then select **Discard**.
+
+![Studio file inbox showing a received document and download and discard controls](docs/inbox.png)
+
+Permission expires after five minutes. A received file stays in memory for up to five minutes after receipt. Downloading leaves the pending copy in the inbox. SHA-256 verifies transfer integrity. Only open files you trust.
+
+## Development
+
+| Path | Purpose |
+| --- | --- |
+| [deck.py](deck.py) and [backend.py](backend.py) | Windows service, controller requests, and dashboard state |
+| [studio.html](studio.html) and [studio.py](studio.py) | Local dashboard editor |
+| [android/](android/) | Native Android controller and build script |
+| [SDK.md](SDK.md) and [plugins/](plugins/) | Action pack format and examples |
+| [BUILD.txt](BUILD.txt) | Windows packaging, Android signing, and offline editor build |
+| [README.txt](README.txt) | Full user guide, upgrades, and troubleshooting |
+
+Run the backend tests or generate the standalone offline editor after installing the Python dependencies.
+
+```sh
+python -m unittest -v
+python make_offline.py PulseDeck-Offline.html
+```
+
+The offline editor can export layouts for Studio. Live controls require the Windows service. Windows data is stored under `%LOCALAPPDATA%\PulseDeck`. Quit the tray app before backing up `pulse.sqlite3`. Keep databases, signing keys, and passwords outside version control.
+
+**Testing status** — 101 backend tests passed for v2.3. Physical Android and Windows pairing, USB handoff, and hardware controls still need real-device validation.

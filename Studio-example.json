@@ -1,0 +1,328 @@
+{
+  "format": 5,
+  "design": {
+    "background": "#091c27",
+    "accent": "#60e1eb",
+    "macros": {},
+    "tiles": [
+      [
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#154136",
+          "kind": "Folder",
+          "target": 2,
+          "animation": "None",
+          "image": "",
+          "label": "Studio"
+        }
+      ],
+      [
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        }
+      ],
+      [
+        {
+          "icon": "◀",
+          "size": 1,
+          "color": "#154136",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "Previous"
+        },
+        {
+          "icon": "♫",
+          "size": 1,
+          "color": "#154136",
+          "kind": "Action",
+          "target": 0,
+          "animation": "Glow",
+          "image": "",
+          "label": "Spotify"
+        },
+        {
+          "icon": "▶",
+          "size": 1,
+          "color": "#154136",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "Next"
+        },
+        {
+          "icon": "●",
+          "size": 1,
+          "color": "#452537",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "Record"
+        },
+        {
+          "icon": "Ⅱ",
+          "size": 1,
+          "color": "#452537",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "Pause"
+        },
+        {
+          "icon": "■",
+          "size": 1,
+          "color": "#452537",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "Stop"
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "CPU",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "RAM",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#153548",
+          "kind": "Clock",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": ""
+        }
+      ]
+    ],
+    "pages": [
+      "Work",
+      "Writing",
+      "Studio"
+    ],
+    "wallpaper": "",
+    "assets": {}
+  },
+  "layouts": [
+    [
+      "Files",
+      "Notes",
+      "Calculator",
+      "Copy",
+      "Paste",
+      "Screenshot",
+      "Snap left",
+      "Switch app",
+      "Snap right"
+    ],
+    [
+      "Save",
+      "Find",
+      "Undo",
+      "Copy",
+      "Paste",
+      "Select all",
+      "New tab",
+      "Reopen tab",
+      "Clipboard"
+    ],
+    [
+      "Spotify previous",
+      "Spotify play/pause",
+      "Spotify next",
+      "OBS start recording",
+      "OBS pause recording",
+      "OBS stop recording",
+      "Snap left",
+      "Switch app",
+      "Snap right"
+    ]
+  ]
+}

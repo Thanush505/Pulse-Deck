@@ -1,0 +1,19 @@
+aiohttp>=3.12,<4
+cryptography>=43,<51
+psutil>=6,<8
+pycaw==20251023 ; sys_platform == "win32"
+pystray==0.19.5 ; sys_platform == "win32"
+Pillow>=11,<14
+nvidia-ml-py>=12,<15 ; sys_platform == "win32"
+qrcode==8.2
+winrt-Windows.Media.Control>=4,<5!0 ; sys_platform == "win32"
+winrt-Windows.Media ; sys_platform == "win32"
+winrt-Windows.Foundation ; sys_platform == "win32"
+winrt-Windows.Foundation.Collections ; sys_platform == "win32"
+winrt-Windows.Storage.Streams ; sys_platform == "win32"
+
+zeroconf==0.147.0
+pyperclip==1.11.0
+
+icalendar==6.3.2
+recurring-ical-events==3.8.0

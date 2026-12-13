@@ -1,0 +1,870 @@
+{
+  "format": 7,
+  "design": {
+    "background": "#eaf0fa",
+    "accent": "#2752bc",
+    "macros": {
+      "Two new tabs": [
+        "New tab",
+        150
+      ]
+    },
+    "tiles": [
+      [
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#d5e3ff",
+          "kind": "Pomodoro",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "Focus",
+          "rect": [
+            0,
+            0,
+            6,
+            5
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#d2f1e3",
+          "kind": "App audio",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "Spotify",
+          "rect": [
+            6,
+            0,
+            3,
+            5
+          ],
+          "channel": "Spotify.exe"
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#f6e6d7",
+          "kind": "App audio",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "Chrome",
+          "rect": [
+            9,
+            0,
+            3,
+            5
+          ],
+          "channel": "chrome.exe"
+        },
+        {
+          "icon": "◉",
+          "size": 1,
+          "color": "#e6dfff",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "Mic toggle",
+          "rect": [
+            0,
+            5,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "⌕",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "Find in files",
+          "rect": [
+            4,
+            5,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "⇥",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "Next tab",
+          "rect": [
+            8,
+            5,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Tasks",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "Tasks",
+          "rect": [
+            0,
+            9,
+            4,
+            5
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Calendar",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "Calendar",
+          "rect": [
+            4,
+            9,
+            5,
+            5
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#d5e3ff",
+          "kind": "Folder",
+          "target": 3,
+          "animation": "None",
+          "image": "",
+          "label": "Tools",
+          "rect": [
+            9,
+            9,
+            3,
+            5
+          ],
+          "channel": ""
+        }
+      ],
+      [
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "rect": [
+            0,
+            0,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "rect": [
+            4,
+            0,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "rect": [
+            8,
+            0,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "rect": [
+            0,
+            4,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "rect": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "rect": [
+            8,
+            4,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "rect": [
+            0,
+            8,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "rect": [
+            4,
+            8,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "rect": [
+            8,
+            8,
+            4,
+            4
+          ],
+          "channel": ""
+        }
+      ],
+      [
+        {
+          "icon": "◀",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "Previous",
+          "rect": [
+            0,
+            0,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "♫",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Action",
+          "target": 0,
+          "animation": "Glow",
+          "image": "",
+          "label": "Spotify",
+          "rect": [
+            4,
+            0,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "▶",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "Next",
+          "rect": [
+            8,
+            0,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "●",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "Record",
+          "rect": [
+            0,
+            4,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "Ⅱ",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "Pause",
+          "rect": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "■",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Action",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "Stop",
+          "rect": [
+            8,
+            4,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "CPU",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "rect": [
+            0,
+            8,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "RAM",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "rect": [
+            4,
+            8,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "icon": "",
+          "size": 1,
+          "color": "#ffffff",
+          "kind": "Clock",
+          "target": 0,
+          "animation": "None",
+          "image": "",
+          "label": "",
+          "rect": [
+            8,
+            8,
+            4,
+            4
+          ],
+          "channel": ""
+        }
+      ],
+      [
+        {
+          "kind": "Pomodoro",
+          "icon": "",
+          "size": 1,
+          "image": "",
+          "animation": "None",
+          "color": "#ffffff",
+          "label": "",
+          "target": 0,
+          "rect": [
+            0,
+            0,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "kind": "Tasks",
+          "icon": "",
+          "size": 1,
+          "image": "",
+          "animation": "None",
+          "color": "#ffffff",
+          "label": "",
+          "target": 0,
+          "rect": [
+            4,
+            0,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "kind": "Calendar",
+          "icon": "",
+          "size": 1,
+          "image": "",
+          "animation": "None",
+          "color": "#ffffff",
+          "label": "",
+          "target": 0,
+          "rect": [
+            8,
+            0,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "kind": "Action",
+          "icon": "✎",
+          "size": 1,
+          "image": "",
+          "animation": "None",
+          "color": "#ffffff",
+          "label": "",
+          "target": 0,
+          "rect": [
+            0,
+            4,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "kind": "Action",
+          "icon": "⌘",
+          "size": 1,
+          "image": "",
+          "animation": "None",
+          "color": "#ffffff",
+          "label": "",
+          "target": 0,
+          "rect": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "kind": "Action",
+          "icon": "W",
+          "size": 1,
+          "image": "",
+          "animation": "None",
+          "color": "#ffffff",
+          "label": "",
+          "target": 0,
+          "rect": [
+            8,
+            4,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "kind": "Action",
+          "icon": "X",
+          "size": 1,
+          "image": "",
+          "animation": "None",
+          "color": "#ffffff",
+          "label": "",
+          "target": 0,
+          "rect": [
+            0,
+            8,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "kind": "Action",
+          "icon": "◎",
+          "size": 1,
+          "image": "",
+          "animation": "None",
+          "color": "#ffffff",
+          "label": "",
+          "target": 0,
+          "rect": [
+            4,
+            8,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "kind": "Action",
+          "icon": "▱",
+          "size": 1,
+          "image": "",
+          "animation": "None",
+          "color": "#ffffff",
+          "label": "",
+          "target": 0,
+          "rect": [
+            8,
+            8,
+            4,
+            4
+          ],
+          "channel": ""
+        }
+      ],
+      [
+        {
+          "kind": "Action",
+          "icon": "▤",
+          "size": 1,
+          "image": "",
+          "animation": "None",
+          "color": "#ffffff",
+          "label": "",
+          "target": 0,
+          "rect": [
+            0,
+            0,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "kind": "Action",
+          "icon": "↑",
+          "size": 1,
+          "image": "",
+          "animation": "None",
+          "color": "#ffffff",
+          "label": "",
+          "target": 0,
+          "rect": [
+            4,
+            0,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "kind": "Action",
+          "icon": "↓",
+          "size": 1,
+          "image": "",
+          "animation": "None",
+          "color": "#ffffff",
+          "label": "",
+          "target": 0,
+          "rect": [
+            8,
+            0,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "kind": "Action",
+          "icon": "✓",
+          "size": 1,
+          "image": "",
+          "animation": "None",
+          "color": "#ffffff",
+          "label": "",
+          "target": 0,
+          "rect": [
+            0,
+            4,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "kind": "Action",
+          "icon": "×",
+          "size": 1,
+          "image": "",
+          "animation": "None",
+          "color": "#ffffff",
+          "label": "",
+          "target": 0,
+          "rect": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "kind": "Action",
+          "icon": "⧉",
+          "size": 1,
+          "image": "",
+          "animation": "None",
+          "color": "#ffffff",
+          "label": "",
+          "target": 0,
+          "rect": [
+            8,
+            4,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "kind": "Action",
+          "icon": "01",
+          "size": 1,
+          "image": "",
+          "animation": "None",
+          "color": "#ffffff",
+          "label": "",
+          "target": 0,
+          "rect": [
+            0,
+            8,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "kind": "Action",
+          "icon": "02",
+          "size": 1,
+          "image": "",
+          "animation": "None",
+          "color": "#ffffff",
+          "label": "",
+          "target": 0,
+          "rect": [
+            4,
+            8,
+            4,
+            4
+          ],
+          "channel": ""
+        },
+        {
+          "kind": "Action",
+          "icon": "▣",
+          "size": 1,
+          "image": "",
+          "animation": "None",
+          "color": "#ffffff",
+          "label": "",
+          "target": 0,
+          "rect": [
+            8,
+            8,
+            4,
+            4
+          ],
+          "channel": ""
+        }
+      ]
+    ],
+    "pages": [
+      "Work",
+      "Writing",
+      "Studio",
+      "Plan",
+      "Clipboard"
+    ],
+    "wallpaper": "",
+    "assets": {},
+    "rules": {
+      "Two new tabs": {
+        "repeat": 2,
+        "app": "chrome.exe"
+      }
+    },
+    "theme": "Light",
+    "recorded": {
+      "Find in files": "Ctrl+Shift+F"
+    },
+    "installed": [
+      "Browser essentials",
+      "Document tools"
+    ]
+  },
+  "layouts": [
+    [
+      "Focus toggle",
+      "Files",
+      "Notes",
+      "Discord mute",
+      "Find in files",
+      "Next tab",
+      "Copy",
+      "Paste",
+      "Clipboard history"
+    ],
+    [
+      "Save",
+      "Find",
+      "Undo",
+      "Copy",
+      "Paste",
+      "Select all",
+      "New tab",
+      "Reopen tab",
+      "Clipboard"
+    ],
+    [
+      "Spotify previous",
+      "Spotify play/pause",
+      "Spotify next",
+      "OBS start recording",
+      "OBS pause recording",
+      "OBS stop recording",
+      "Snap left",
+      "Switch app",
+      "Snap right"
+    ],
+    [
+      "Focus toggle",
+      "Focus next",
+      "Focus reset",
+      "Notes",
+      "VS Code",
+      "Word",
+      "Excel",
+      "Chrome",
+      "Files"
+    ],
+    [
+      "Clipboard history",
+      "History up",
+      "History down",
+      "History select",
+      "History close",
+      "Copy",
+      "Snippet 1",
+      "Snippet 2",
+      "Paste"
+    ]
+  ]
+}

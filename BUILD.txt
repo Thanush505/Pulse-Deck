@@ -1,0 +1,27 @@
+Source builds
+Run Start.cmd on Windows with 64-bit Python 3.12, or use requirements.txt
+and python deck.py --demo on Linux. A demo prints the local Studio link.
+Use python -m unittest -v to run backend and transport tests.
+
+For Windows packaging run python /path/to/package.py in an empty staging
+directory containing python-3.12.10-embed-amd64.zip from python.org and
+wheels/ with the win_amd64 Python 3.12 distributions of requirements.txt
+and all transitive dependencies, including colorama. Install NSIS 3 on PATH.
+The NSIS stub is 32-bit and installs a 64-bit runtime. No code-signing key
+is supplied. Use your own certificate for a signed release.
+
+For Android run bash /path/to/android/build.sh in a clean build directory
+with JDK 21, Android SDK platform 35 in android-35/, build tools 35.0.0
+in android-15/, and Maven com.google.zxing:core:3.5.3 as core-3.5.3.jar.
+Generate a personal Android keystore pulse.jks and store its password in
+a protected local pass.txt. Never distribute either file. This APK is a
+development build. Rebuilding with a different key requires uninstalling
+the prior app before installing your build.
+
+Offline release verification uses the public SPKI key embedded in studio.html.
+For your own releases replace that key with your P-256 public key and keep
+the signing key outside the project. The release JSON has a payload string
+containing product ("Pulse Deck"), version and files (filename to lowercase
+SHA-256 hex), and a signature field containing base64 of the 64-byte raw
+ECDSA r || s signature over the UTF-8 payload with SHA-256.
+With Python dependencies installed, run python make_offline.py PulseDeck-Offline.html from the source directory to build the offline editor.

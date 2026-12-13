@@ -1,0 +1,426 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Pulse • Desk</title>
+<style>
+*{box-sizing:border-box}body{background:#101114;color:#faf9f4;font:15px system-ui;margin:auto;padding:18px;max-width:900px;--lime:#cffb78;--blue:#b4b2ff}
+header,section,footer{display:flex;align-items:center;gap:10px;justify-content:space-between}h1{letter-spacing:-1px;font-size:24px}b{color:var(--lime)}small,label{color:#bbbcc5;font-size:12px}button,select,input{font:inherit;color:inherit;background:#303137;border:0;border-radius:12px;padding:12px;min-width:0;touch-action:manipulation}button:active{transform:scale(.96)}button{cursor:pointer;font-weight:550}article,dialog{background:#202126;padding:16px;border-radius:22px;color:white;border:none}article{flex:1;min-width:0;height:203px;display:flex;flex-direction:column;justify-content:space-between}dialog{width:min(340px,94%)}dialog::backdrop{background:#000a}dialog input,select,dialog button{width:100%;margin:6px 0}#dial{align-self:center;display:grid;place-items:center;width:98px;height:98px;border-radius:100%;touch-action:none;background:conic-gradient(var(--lime) var(--p),#424449 0)}strong{display:grid;place-items:center;width:85px;height:85px;border-radius:100%;background:#202126;font-size:23px;letter-spacing:-1px;font-variant-numeric:tabular-nums}#start,#pairBtn,#save{background:var(--lime);color:#192112;flex:1}#level{font-size:34px;letter-spacing:-2px}input[type=range]{width:100%;accent-color:var(--blue);padding:0;margin:0;height:36px}#mute{background:var(--blue);color:#161628}nav{display:flex;justify-content:space-between;margin:18px 0 12px;gap:6px}nav button{font-size:13px}nav button.active{background:#f4f3ea;color:#19191b}#edit{margin-left:auto}main{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}main button{background:#24252b;min-height:88px;border-radius:17px;font-size:13px;padding:6px}i{font:24px system-ui;color:var(--blue);display:block;margin-bottom:7px}main button:nth-child(3n+1) i{color:var(--lime)}main button:nth-child(3n) i{color:#ffb58d}footer{color:#bbbcc5;padding-top:14px;font-size:13px}
+@media(min-width:650px){body{display:grid;grid-template-columns:32% 1fr;column-gap:18px}header,footer{grid-column:span 2}body>section{grid-row:2/4;flex-direction:column}article{width:100%;flex:auto}nav{margin-top:0}main button{min-height:100px}}
+@media(max-width:370px){body{padding:9px}article{padding:10px}button{padding:10px}}
+@media(min-width:650px) and (max-height:600px){body{padding:8px;column-gap:10px}h1{margin:0;font-size:19px}header{margin-bottom:6px}article{height:137px;padding:8px 12px;border-radius:14px}#dial{width:68px;height:68px}strong{width:59px;height:59px;font-size:17px}button,nav button{padding:7px}main button{min-height:65px}i{margin:0;font-size:19px}nav{margin-bottom:6px}footer{padding-top:3px}#level{font-size:26px}}
+#tools{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}
+#tools button{padding:9px 12px;font-size:13px}#stats{margin-right:auto;color:#cfcedc;font-variant-numeric:tabular-nums}
+#auto.active{color:#101114;background:var(--lime)}#channels label{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:10px;overflow-wrap:anywhere}
+#channels input{width:52%;flex-shrink:0}#grid button{overflow-wrap:anywhere}
+footer{gap:7px}#hint{flex:1}#logout{font-size:12px}
+@media(max-width:480px){#stats{width:100%}#tools{margin-top:10px}#tools button{flex:1}}
+nav{flex-wrap:wrap}#more{display:contents}main img{height:34px;max-width:100%;object-fit:contain}
+@keyframes glow{50%{box-shadow:inset 0 0 24px var(--lime)}}@keyframes float{50%{transform:translateY(-4px)}}
+.Glow{animation:glow 2.5s ease-in-out infinite}.Float i{animation:float 2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#grid canvas{display:block;width:90%;height:26px;margin:0 auto 4px}#grid .metric{font-size:18px}
+#grid{grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:24px;gap:0;align-content:start}
+#grid button{min-height:0;margin:4px;overflow:hidden;border-radius:15px;line-height:1.2}
+#grid button:active{filter:brightness(1.14)}
+#grid .audio{touch-action:none}#grid .knob{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 4px;border-radius:50%;font:600 13px system-ui;background:conic-gradient(from 225deg,var(--lime) var(--angle),#898ca755 0 270deg,transparent 0)}
+#grid .knob span{display:grid;place-items:center;width:39px;height:39px;background:var(--face);border-radius:50%}
+.light{color:#172134;--blue:#9cb6ff}
+.light :is(article,dialog,strong){background:#fff;color:#172134}
+.light :is(small,label,footer,#stats){color:#37455c}
+.light :is(button,input,select){background:#dae3f3;color:#1a2744}
+.light :is(#start,#save,#auto.active,nav button.active){background:#234abb;color:white}
+#device{white-space:nowrap}
+#wheel{width:min(340px,94vw);padding:8px}
+#circle{position:relative;aspect-ratio:1;background:radial-gradient(circle,#354354,#171a22 65%);border-radius:50%}
+#circle button{position:absolute;transform:translate(-50%,-50%);width:32%;font-size:13px;min-height:46px;padding:4px}
+#grid button{box-shadow:inset 0 1px #ffffff20,0 4px 8px #0002;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#grid .metric img{height:36px;display:block;margin:auto;border-radius:8px}
+#messageList{white-space:pre-wrap;overflow-wrap:anywhere}
+#grid button.vertical16{position:relative}
+#grid .vertical16:before{content:'';position:absolute;top:10%;bottom:10%;left:10%;width:9px;border-radius:10px;background:linear-gradient(to top,var(--lime) var(--vol),#ffffff30 var(--vol))}
+#grid .vertical16 .knob{background:none;padding-left:8px}
+</style>
+<header><h1><b>▰</b> Pulse</h1><small id=statusText>Disconnected</small><small id=device></small><time id=clock></time></header>
+<section>
+<article><label id=phase>FOCUS</label><div id=dial role=slider tabindex=0 aria-label="Focus minutes" aria-valuemin=1 aria-valuemax=60><strong id=timer></strong></div><section><button id=start>Start</button><button id=reset aria-label=Reset>↺</button></section></article>
+<article><label for=vol>PC AUDIO</label><div id=level>—</div><input id=vol type=range min=0 max=100><button id=mute>Mute</button></article>
+</section>
+<nav><button id=up12 hidden>← Back</button><button id=work>Work</button><button id=writing>Writing</button><span id=more></span><button id=edit>Edit layout</button></nav>
+<main id=grid></main><div id=tools><small id=stats>Reading PC metrics…</small><button id=auto aria-pressed=false>Auto profile</button><button id=mix>App mixer</button></div>
+<dialog id=displays12><h2>Displays</h2><p>Move the active window</p>
+<button data-display=left>← Left</button> <button data-display=right>Right →</button>
+<p><button data-display=project>Open projection menu</button></p>
+<label>Set brightness · <span id=pct12>60%</span><input type=range id=bright12 min=10 max=100 value=60></label>
+<p id=feedback12>Supported Windows panels only</p><form method=dialog><button>Done</button></form></dialog>
+<dialog id=mixer><h2>App audio</h2><div id=channels></div><small id=mixhint>Active playback sessions</small><button id=closeMix>Done</button></dialog>
+<footer><span id=hint>Drag the dial to set minutes</span><button id=logout>Disconnect</button><button id=full aria-label="Toggle fullscreen">⛶</button></footer>
+<dialog id=count17><h2>Shared countdown</h2><h3 id=reading17></h3>
+<label>Seconds <input type=number min=1 max=86400 value=300 id=seconds17></label>
+<p><button id=start17>Start / replace</button> <button id=pause17>Pause</button> <button id=resume17>Resume</button> <button id=reset17>Reset</button></p>
+<p id=note17></p><form method=dialog><button>Close</button></form></dialog><dialog id=agenda><h2 id=agendaTitle></h2><div id=items></div><button id=closeAgenda>Close</button></dialog>
+<dialog id=pair><form id=login><h2>Connect to Windows</h2><p>Enter the code shown in Pulse on your PC.</p><input id=code placeholder="Pairing code" required autocomplete=off autocapitalize=none><button id=pairBtn>Connect</button><small id=errorText></small></form></dialog>
+<dialog id=editor><h2>Customize tile</h2><label>Shortcut<select id=choice></select></label><label>Swap position with<select id=position></select></label><button id=save>Save layout</button><button id=cancel>Cancel</button></dialog>
+<dialog id=wheel><div id=circle></div></dialog>
+<dialog id=messages><h2>Studio alerts</h2><p id=messageList></p><form method=dialog><button>Close</button></form></dialog>
+<script>
+function wheelMenu(){
+ $('circle').replaceChildren()
+ ;[...(design.radial||['Copy','Paste','Undo','Save','Find','Select all']),'Done'].forEach((name,i)=>{
+ const b=document.createElement('button'),r=i===6?0:36
+ b.textContent=name;b.style.left=(50+r*Math.sin(i*Math.PI/3))+'%';b.style.top=(50-r*Math.cos(i*Math.PI/3))+'%'
+ b.onclick=()=>{$('wheel').close();if(i!==6)run(name)}
+ $('circle').append(b)
+ })
+ $('wheel').showModal()
+}
+function bindAction(b,t,a){
+ let wait=0,long=0,ignore=false
+ const send=name=>{if(b.isConnected&&!editing&&!document.hidden){if(name===null)enter12(t.target);else run(name)}}
+ b.onpointerdown=e=>{
+ if(e.button!==0)return
+ ignore=false
+ if(t.hold)long=setTimeout(()=>{ignore=true;clearTimeout(wait);wait=0;send(t.hold)},550)
+ }
+ b.oncontextmenu=e=>e.preventDefault()
+ b.onpointerup=()=>clearTimeout(long)
+ b.onpointerleave=b.onpointercancel=()=>{clearTimeout(long)}
+ return ()=>{
+ if(ignore){ignore=false;return}
+ if(!t.double)return send(a)
+ if(wait){clearTimeout(wait);wait=0;send(t.double)}
+ else wait=setTimeout(()=>{wait=0;send(a)},300)
+ }
+}
+
+const $=id=>document.getElementById(id)
+const defaults=[['Files','Notes','Calculator','Copy','Paste','Screenshot','Snap left','Switch app','Snap right'],['Save','Find','Undo','Copy','Paste','Select all','New tab','Reopen tab','Clipboard']]
+const icons=['⧉','▣','↶','↷','↓','⌕','☷','＋','↺','⇄','▤','▱','⌗','◧','◨','▷','▥','✎','±','♪']
+let socket,live=false,automatic=localStorage.auto==='true'
+function connect(){
+ if(!token||socket)return
+ const ws=socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/live')
+ ws.onopen=()=>ws.send(token)
+ ws.onmessage=e=>{live=true;render(JSON.parse(e.data))}
+ ws.onclose=()=>{
+   socket=null;live=false
+   if(token){$('statusText').textContent='Reconnecting';setTimeout(connect,2000)}
+ }
+}
+function toggleAuto(enabled){
+ automatic=enabled;localStorage.auto=enabled
+ $('auto').classList.toggle('active',enabled)
+ $('auto').setAttribute('aria-pressed',enabled)
+}
+toggleAuto(automatic)
+$('auto').onclick=()=>{toggleAuto(!automatic);run('state')}
+$('mix').onclick=()=>$('mixer').showModal()
+$('closeMix').onclick=()=>$('mixer').close()
+function updateMixer(levels){
+ const box=$('channels')
+ if(box.querySelector(':active'))return
+ if(box.dataset.names!==JSON.stringify(Object.keys(levels))){
+  box.replaceChildren()
+  box.dataset.names=JSON.stringify(Object.keys(levels))
+  if(!Object.keys(levels).length)box.textContent='Play audio on your PC to see apps here.'
+  for(const name of Object.keys(levels)){
+   const label=document.createElement('label'),slider=document.createElement('input')
+   slider.type='range';slider.dataset.name=name
+   slider.oninput=()=>$('mixhint').textContent=name+' · '+slider.value+'%'
+   slider.onchange=async()=>{
+    try{render(await post('mixer',JSON.stringify({name,value:+slider.value})))}
+    catch(e){$('mixhint').textContent='Could not update this app'}
+   }
+   label.append(name,slider);box.append(label)
+  }
+ }
+ for(const slider of box.querySelectorAll('input'))slider.value=levels[slider.dataset.name]
+}
+let design,layouts=defaults,revision=-1,profile=0,editing=false,index,actions=[],token=sessionStorage.pulseToken||'',busy=false
+async function post(path,body){
+ const r=await fetch('/'+path,{method:'POST',headers:{'X-Deck':'1',Authorization:token,'X-Pulse-Command':Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')},body,signal:AbortSignal.timeout(4000)})
+ if(r.status===401){revision=-1;token='';socket?.close();sessionStorage.removeItem('pulseToken');if(!$('pair').open)$('pair').showModal();throw Error('Check the pairing code')}
+ if(r.status===409&&path!=='layouts')throw Error('Already received')
+ if(r.status===409)return {...await r.json(),conflict:true}
+ if(!r.ok)throw Error(r.status===429?'Wait two seconds and retry':'Request failed')
+ return r.json()
+}
+$('pair').oncancel=e=>e.preventDefault()
+$('login').onsubmit=async e=>{
+ e.preventDefault()
+ try{token=sessionStorage.pulseToken=(await post('pair',$('code').value.trim().toLowerCase())).token;$('pair').close();run('state')}
+ catch(e){$('errorText').textContent=e.message}
+}
+async function run(a){
+ if(!token)return
+ if(busy){if(a!=='state')$('hint').textContent='Busy · tap again when ready';return}
+ busy=true
+ try{
+ const data=await post('run',a)
+ render(data);connect()
+ if(a!=='state')$('hint').textContent=data.notice||(a.startsWith('volume=')?'Volume updated':a+' · sent')
+ }catch(e){$('statusText').textContent='Offline';$('hint').textContent=e.message}
+ finally{busy=false}
+}
+let media={},readings={cpu:[],ram:[],gpu:[],disk:[]},latest={}
+function showItems(){
+ const tasks=$('agendaTitle').textContent==='Tasks'
+ const list=$('items');list.replaceChildren()
+ for(const item of latest.agenda.filter(t=>t.kind===(tasks?'Task':'Event'))){
+ const b=document.createElement(tasks?'button':'p')
+ b.textContent=(tasks?(item.done?'✓ ':'○ '):'')+item.title+(item.due?' · '+item.due.replace('T',' '):'')
+ b.style.overflowWrap='anywhere'
+ if(tasks)b.onclick=async()=>{
+ try{render(await post('task',JSON.stringify({id:item.id,done:!item.done})))}
+ catch{$('hint').textContent='Task update failed'}
+ }
+ list.append(b)
+ }
+ if(!list.childElementCount)list.textContent='Add items in Studio → Planner & snippets.'
+}
+$('closeAgenda').onclick=()=>$('agenda').close()
+let battery
+if(navigator.getBattery)navigator.getBattery().then(b=>{battery=b;showBattery()}).catch(()=>{})
+function showBattery(){
+ $('device').textContent=battery?(battery.charging?'⚡ ':'')+Math.round(battery.level*100)+'%':''
+}
+function knob(button,icon,channel,mode='App audio'){
+ const master=mode!=='App audio',vertical=mode==='Fader'
+ const level16=()=>master?latest.volume:latest.mixer[channel]
+ if(master)icon.dataset.master='1'
+ if(vertical)button.classList.add('vertical16')
+ button.classList.add('audio');button.setAttribute('role','slider');button.setAttribute('aria-label',channel+' volume')
+ icon.className='knob';icon.dataset.channel=channel;icon.style.setProperty('--face',button.style.backgroundColor)
+ icon.append(document.createElement('span'))
+ function move(e){
+ if(vertical){
+ const box=button.getBoundingClientRect()
+ return paintKnob(icon,Math.min(100,Math.max(0,Math.round(125*(.9-(e.clientY-box.top)/box.height)))))
+ }
+ const r=icon.getBoundingClientRect()
+ const angle=(Math.atan2(e.clientY-r.y-r.height/2,e.clientX-r.x-r.width/2)*180/Math.PI+225)%360
+ paintKnob(icon,angle>270?(+button.getAttribute("aria-valuenow")<50?0:100):Math.min(100,Math.round(angle/2.7)))
+ }
+ async function commit(){
+ delete icon.dataset.moving
+ if(master)return run('volume='+button.getAttribute('aria-valuenow'))
+ try{render(await post('mixer',JSON.stringify({name:channel,value:+button.getAttribute('aria-valuenow')})))}
+ catch{$('hint').textContent='Start audio in '+channel}
+ }
+ button.onpointerdown=e=>{
+ if(level16()==null){$('hint').textContent='No active audio session for '+channel;return}
+ button.setPointerCapture(e.pointerId);icon.dataset.moving='1';move(e)
+ }
+ button.onpointermove=e=>{if(icon.dataset.moving)move(e)}
+ button.onpointerup=()=>{if(icon.dataset.moving)commit()}
+ button.onpointercancel=()=>{delete icon.dataset.moving;meters()}
+ button.onkeydown=e=>{
+ if(!['ArrowLeft','ArrowDown','ArrowRight','ArrowUp'].includes(e.key)||level16()==null)return
+ e.preventDefault();paintKnob(icon,Math.min(100,Math.max(0,level16()+(['ArrowRight','ArrowUp'].includes(e.key)?2:-2))));commit()
+ }
+}
+function paintKnob(icon,value){
+ icon.parentElement.style.setProperty('--vol',(value||0)+'%')
+ icon.style.setProperty('--angle',(value||0)*2.7+'deg')
+ icon.firstElementChild.textContent=value==null?'—':value+'%'
+ icon.parentElement.setAttribute('aria-valuenow',value||0)
+}
+function clock17(){
+ const t=latest.countdown
+ return !t?'—':!t.seconds?'Done':(t.running?'':'Ⅱ ')+[Math.floor(t.seconds/3600),Math.floor(t.seconds/60)%60,t.seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
+}
+for(const op of ['start','pause','resume','reset'])$(op+'17').onclick=async()=>{
+ if(busy)return
+ const seconds=+$('seconds17').value
+ if(op==='start'&&(!Number.isInteger(seconds)||seconds<1||seconds>86400))return $('note17').textContent='Choose 1–86400 seconds'
+ busy=true
+ try{render(await post('timer',op==='start'?'start='+seconds:op));$('note17').textContent='Updated'}
+ catch{$('note17').textContent='Check timer state and connection'}
+ finally{busy=false}
+}
+function meters(){
+ $('reading17').textContent=clock17()
+ for(const icon of document.querySelectorAll('.knob'))if(!icon.dataset.moving)paintKnob(icon,icon.dataset.master?latest.volume:latest.mixer[icon.dataset.channel])
+ showBattery()
+ for(const el of document.querySelectorAll('[data-meter]')){
+ const kind=el.dataset.meter,field=kind.toLowerCase(),series=readings[field]
+ if(kind==='Mic level'){el.textContent=latest.metrics.mic==null?'Unavailable':latest.metrics.mic+'%';continue}
+ if(kind==='Alerts'){el.textContent=latest.alerts?.length?latest.alerts.length+' messages':'No alerts';continue}
+ if(kind==='Displays'){el.textContent='▣  ◫';continue}
+ if(kind==='Radial'){el.textContent='◉';continue}
+ if(kind==='Now playing'){
+ const m=latest.playing||{}
+ el.textContent=m.title||'No playback'
+ if(m.cover){const pic=new Image();pic.src='data:image/jpeg;base64,'+m.cover;el.prepend(pic)}
+ continue
+ }
+ if(kind==='Battery'){el.textContent=latest.metrics.battery==null?'PC —':'PC '+latest.metrics.battery+'%';continue}
+ if(kind==='Overdue'){el.textContent=latest.agenda.filter(t=>t.kind==='Task'&&!t.done&&t.due&&t.due<latest.localTime).length;continue}
+ if(kind==='Network'){el.textContent=latest.metrics.download==null?'—':'↓ '+latest.metrics.download+' ↑ '+latest.metrics.upload+' KiB/s';continue}
+ if(kind==='Tasks'){el.textContent=latest.agenda.filter(t=>t.kind==='Task'&&!t.done).length+' open';continue}
+ if(kind==='Calendar'){const item=latest.agenda.find(t=>t.kind==='Event'&&t.due>=latest.localTime);el.textContent=item?item.due.slice(5).replace('T',' '):'No events';continue}
+ if(kind==='Pomodoro'){el.textContent=$('timer').textContent;continue}
+ if(kind==='Countdown'){el.textContent=clock17();continue}
+ if(kind==='Clock'){el.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});continue}
+ const value=series?series.at(-1):latest.volume
+ el.textContent=value==null?'—':value+'%'
+ if(!series||value==null)continue
+ const chart=document.createElement('canvas');chart.width=240;chart.height=55;el.prepend(chart)
+ const c=chart.getContext('2d');c.lineWidth=4;c.strokeStyle=design.accent;c.beginPath()
+ series.forEach((v,i)=>{if(v!=null)c.lineTo(2+i*236/Math.max(1,series.length-1),52-v*.49)})
+ c.stroke()
+ }
+}
+function render(data){
+ latest=data
+ if(!adjusting){
+ const f=data.focus
+ left=f.remaining;minutes=Math.ceil(left/60);end=f.running?Date.now()+left*1000:0
+ $('phase').textContent=f.phase.toUpperCase()+' · '+f.round+'/4';tick()
+ }
+ if($('agenda').open)showItems()
+ for(const k in readings){readings[k].push(data.metrics[k]);if(readings[k].length>36)readings[k].shift()}
+ meters()
+ $('statusText').textContent=data.demo?'● Demo':live?(location.protocol==='https:'?'● TLS live':'● USB live'):'● Polling'
+ actions=data.actions
+ if(!$('editor').open && data.revision>revision)sync(data)
+ $('vol').disabled=$('mute').disabled=data.volume===null
+ if(!$('vol').matches(':active')){$('vol').value=data.volume;$('level').textContent=data.volume===null?'—':data.volume+'%'}
+ $('mute').textContent=data.muted?'Unmute':'Mute'
+ const {cpu,ram,gpu}=data.metrics
+ $('stats').textContent='CPU '+cpu+'%   ·   RAM '+ram+'%   ·   GPU '+(gpu===null?'—':gpu+'%')
+ updateMixer(data.mixer)
+ if(automatic&&!editing&&!$('editor').open&&data.autoProfile!==null&&profile!==data.autoProfile){
+  trail12.length=0;profile=data.autoProfile;draw()
+ }
+}
+const trail12=[]
+function enter12(target){
+ if(target===profile)return
+ toggleAuto(false);if(trail12.length>=24)trail12.shift();trail12.push(profile);profile=target;draw()
+}
+$('up12').onclick=()=>{if(trail12.length){profile=trail12.pop();draw()}}
+async function display12(body){
+ if(busy)return
+ busy=true
+ try{const state=await post('display',body);render(state);$('feedback12').textContent=state.notice}
+ catch{$('feedback12').textContent='Display request failed'}finally{busy=false}
+}
+for(const b of document.querySelectorAll('[data-display]'))b.onclick=()=>display12(b.dataset.display)
+$('bright12').oninput=e=>$('pct12').textContent=e.target.value+'%'
+$('bright12').onchange=e=>display12('brightness='+e.target.value)
+function sync(data){
+ trail12.length=0
+ design=data.design
+ document.body.classList.toggle("light",design.theme==="Light")
+ document.body.style.background=design.theme==='Glass'?'linear-gradient(135deg,#193953,'+design.background+',#35294d) fixed':design.background
+ document.body.style.setProperty('--lime',design.accent)
+ layouts=data.layouts;revision=data.revision
+ if(profile>=layouts.length)profile=0
+ media={};draw()
+ if(design.wallpaper||design.tiles.flat().some(t=>t.image))post('assets','state').then(r=>{
+ if(r.revision!==revision)return
+ media=r.assets
+ const wall=media[design.wallpaper]
+ if(wall)document.body.style.background='linear-gradient(#0006,#0006), url("'+wall+'") center/cover fixed'
+ draw()
+ }).catch(()=>{$('hint').textContent='Image sync failed. Reload to retry.'})
+}
+$('logout').onclick=async()=>{
+ try{await post('logout','logout');token='';socket?.close();sessionStorage.removeItem('pulseToken');location.reload()}
+ catch(e){$('hint').textContent=e.message}
+}
+function draw(){
+ $('up12').hidden=!trail12.length
+ if(!actions.length)return
+ $('grid').replaceChildren()
+ $('edit').textContent=editing?'Done':'Edit layout'
+ ;['work','writing'].forEach((id,i)=>$(id).classList.toggle('active',i===profile))
+ $('more').replaceChildren()
+ design.pages.forEach((name,i)=>{if(i<2)return;const b=document.createElement('button')
+ b.textContent=name;b.onclick=()=>{toggleAuto(false);trail12.length=0;profile=i;draw()};b.classList.toggle('active',profile===i);$('more').append(b)})
+ layouts[profile].forEach((a,i)=>{
+ const button=document.createElement('button'),icon=document.createElement('i')
+ const style=design.tiles[profile][i]
+ const [x,y,w,h]=style.rect
+ button.style.gridColumn=(x+1)+' / span '+w;button.style.gridRow=(y+1)+' / span '+h;button.style.background=style.color
+ if(design.theme==='Glass'){button.style.backgroundImage='linear-gradient(145deg,'+style.color+'ed,'+style.color+'99)';button.style.backgroundColor='transparent';button.style.border='1px solid #ffffff36'}
+ const c=style.color
+ button.style.color=parseInt(c.slice(1,3),16)*.299+parseInt(c.slice(3,5),16)*.587+parseInt(c.slice(5),16)*.114>155?'#151b25':'#f5f8ff'
+ icon.style.color=design.accent
+ icon.textContent=editing?'✎':style.icon
+ button.style.margin=(design.gap??8)/2+'px';button.style.borderRadius=(style.radius??16)+'px'
+ const tap=!editing&&['Action','Folder'].includes(style.kind)?bindAction(button,style,style.kind==='Folder'?null:a):null
+ button.className=style.animation
+ if(!editing){
+ if(style.kind==='Folder')icon.textContent='▦ →'
+ if(media[style.image]){const pic=new Image();pic.src=media[style.image];icon.replaceChildren(pic)}
+ if(['App audio','Fader','Master dial'].includes(style.kind)){icon.replaceChildren();knob(button,icon,style.kind==='App audio'?style.channel:'Master',style.kind)}
+ if(!['Action','Folder','App audio','Fader','Master dial'].includes(style.kind)){icon.dataset.meter=style.kind;icon.className='metric'}
+ }
+ const title=style.label||(style.kind==='Action'?a:style.kind==='App audio'?style.channel:style.kind==='Folder'?design.pages[style.target]:style.kind)
+ button.append(icon,title);$('grid').append(button)
+ button.onclick=()=>{
+ if(!editing){
+ if(style.kind==='Action')return tap()
+ if(style.kind==='Radial')return wheelMenu()
+ if(style.kind==='Now playing')return run('Play / pause')
+ if(style.kind==='Alerts'){$('messageList').textContent=latest.alerts?.join('\n\n')||'No messages';$('messages').showModal();return}
+ if(style.kind==='Folder')return tap()
+ if(style.kind==='Displays')$('displays12').showModal()
+ if(['Tasks','Calendar','Overdue'].includes(style.kind)){$('agendaTitle').textContent=style.kind==='Calendar'?'Calendar':'Tasks';showItems();$('agenda').showModal()}
+ if(style.kind==='Countdown')$('count17').showModal()
+ if(style.kind==='Pomodoro')run('Focus toggle')
+ if(style.kind==='Volume')$('mixer').showModal()
+ return
+ }
+ if(style.kind!=='Action'){$('hint').textContent='Edit this widget in Studio';return}
+ index=i
+ $('choice').replaceChildren(...actions.map(x=>new Option(x,x)));$('choice').value=a
+ $('position').replaceChildren(...layouts[profile].map((x,j)=>new Option((j+1)+' · '+x,j)));$('position').value=i
+ $('editor').showModal()
+ }
+ })
+ meters()
+}
+$('save').onclick=async()=>{
+ const next=structuredClone(layouts)
+ const arr=next[profile],j=+$('position').value
+ arr[index]=arr[j];arr[j]=$('choice').value
+ $('save').disabled=true
+ try{
+ const data=await post('layouts',JSON.stringify({revision,layouts:next}))
+ sync(data)
+ $('hint').textContent=data.conflict?'Layout changed elsewhere. Please edit again.':'Saved on PC'
+ }catch(e){$('hint').textContent='Save failed. Check connection.'}
+ finally{$('save').disabled=false;$('editor').close()}
+}
+$('cancel').onclick=()=>$('editor').close()
+$('edit').onclick=()=>{editing=!editing;draw()}
+$('work').onclick=()=>{toggleAuto(false);trail12.length=0;profile=0;draw()}
+$('writing').onclick=()=>{toggleAuto(false);trail12.length=0;profile=1;draw()}
+$('vol').oninput=e=>$('level').textContent=e.target.value+'%'
+$('vol').onchange=e=>run('volume='+e.target.value)
+$('mute').onclick=()=>run('Mute')
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+let minutes=25,left=1500,end=0,adjusting=false
+function tick(){
+ $('clock').textContent=new Date().toTimeString().slice(0,5)
+ if(end){left=Math.max(0,Math.ceil((end-Date.now())/1000));if(!left){end=0;$('hint').textContent='Focus complete!'}}
+ $('timer').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
+ for(const el of document.querySelectorAll('[data-meter=Pomodoro]'))el.textContent=$('timer').textContent
+ $('dial').style.setProperty('--p',left/10+'deg')
+ $('dial').setAttribute('aria-valuenow',Math.ceil(left/60))
+ $('start').textContent=end?'Pause':'Start'
+}
+function set(m){if(!end){minutes=Math.min(60,Math.max(1,m));left=minutes*60;tick()}}
+function rotate(e){
+ const r=$('dial').getBoundingClientRect()
+ set(Math.round(((Math.atan2(e.clientX-r.x-r.width/2,r.y+r.height/2-e.clientY)*30/Math.PI+60)%60))||60)
+}
+$('dial').onpointerdown=e=>{adjusting=true;$('dial').setPointerCapture(e.pointerId);rotate(e)}
+$('dial').onpointermove=e=>{if($('dial').hasPointerCapture(e.pointerId))rotate(e)}
+$('dial').onlostpointercapture=()=>{adjusting=false;if(!end)run('focus='+minutes)}
+$('dial').onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();set(minutes+(['ArrowUp','ArrowRight'].includes(e.key)?1:-1));if(!end)run("focus="+minutes)}}
+$('start').onclick=()=>run('Focus toggle')
+$('reset').onclick=()=>run('Focus reset')
+tick();setInterval(tick,250)
+if(token)run('state');else $('pair').showModal()
+setInterval(()=>{if(!live&&!document.hidden)run('state')},3000)
+</script></html>
