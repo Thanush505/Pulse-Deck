@@ -25,3 +25,6 @@ containing product ("Pulse Deck"), version and files (filename to lowercase
 SHA-256 hex), and a signature field containing base64 of the 64-byte raw
 ECDSA r || s signature over the UTF-8 payload with SHA-256.
 With Python dependencies installed, run python make_offline.py PulseDeck-Offline.html from the source directory to build the offline editor.
+
+For automatic update discovery, follow UPDATES.md. Keep the same P-256
+release key and Android signing certificate for all subsequent builds.

@@ -5,7 +5,7 @@ import math
 import re
 from pathlib import Path
 
-VERSION='2.3'
+VERSION='2.4'
 PUBLIC='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkdAKKnDXpagaXsrjQ0j+5L6fD4GBYG58aBjhpg6sKHJ6Zo+xN8FUHoCSRSVYnS4uiIojR+YUJjRU8UWhbz1ILw=='
 
 
@@ -61,7 +61,7 @@ def newest(folder,current=VERSION,public=PUBLIC):
                 key.verify(sig,data['payload'].encode(),ec.ECDSA(hashes.SHA256()))
                 info=json.loads(data['payload'])
                 version=info['version']
-                if (info['product']=='Pulse Deck' and re.fullmatch(r'\d{1,4}\.\d{1,4}',version)
+                if (info['product']=='Pulse Deck' and re.fullmatch(r'\d{1,4}\.\d{1,4}(?:\.\d{1,4})?',version)
                         and number(version)>number(result)):
                     result=version
             except Exception:

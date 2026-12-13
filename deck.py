@@ -1,4 +1,4 @@
-"""Pulse 2.3. All PC actions and database work run in order on one thread."""
+"""Pulse 2.4. All PC actions and database work run in order on one thread."""
 import argparse
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
@@ -164,7 +164,7 @@ async def main(args):
     bridge_task=None
     runner = web.AppRunner(service.app, access_log=None)
     await runner.setup()
-    usb = icon = studio = announcer = None
+    updater = usb = icon = studio = announcer = None
     try:
         site = web.TCPSite(runner, '127.0.0.1' if local else '0.0.0.0', 8766, ssl_context=context)
         await site.start()
@@ -205,8 +205,12 @@ async def main(args):
                 return f'{service.mode}   ·   {len(service.backend.sessions)} open sessions\nUSB bridge   ·   {bridge}'
             icon = tray(details,studio.open,lambda: loop.call_soon_threadsafe(quit_event.set),
                         lambda action: asyncio.run_coroutine_threadsafe(quick(action),loop),status)
+            updater=asyncio.create_task(studio.updates.monitor(icon))
         await quit_event.wait()
     finally:
+        if updater:
+            updater.cancel()
+            await asyncio.gather(updater,return_exceptions=True)
         if bridge_task:
             stop_bridge.set()
             await bridge_task

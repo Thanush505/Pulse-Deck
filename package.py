@@ -16,7 +16,7 @@ for wheel in Path('wheels').glob('*.whl'):
             archive.extractall(runtime / 'packages')
 (runtime/'python312._pth').write_text('python312.zip\n.\npackages\n..\nimport site\n')
 for path in src.iterdir():
-    if path.suffix in ('.html','.py','.txt','.json') and path.name not in ('test_backend.py','package.py','make_offline.py','pack_sdk.py'):
+    if (path.name=='UPDATES.md' or path.suffix in ('.html','.py','.txt','.json')) and path.name not in ('test_backend.py','test_updates.py','package.py','make_offline.py','pack_sdk.py'):
         copy2(path, bundle)
 copytree(src / 'plugins', bundle / 'plugins', dirs_exist_ok=True)
 with open('remove.nsh', 'w') as script:

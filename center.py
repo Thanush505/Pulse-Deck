@@ -25,7 +25,7 @@ def template():
         (117,0x80,10,169,100,20,'Open user guide'),
         (2,0x80,178,169,76,20,'Close')]
     out=bytearray(struct.pack('<IIHhhhhHH',0x80c808c0,0,len(items),0,0,264,198,0,0))
-    out+=wide('Pulse Deck 2.3')+struct.pack('<H',10)+wide('Segoe UI')
+    out+=wide('Pulse Deck 2.4')+struct.pack('<H',10)+wide('Segoe UI')
     for n,kind,x,y,w,h,label in items:
         out+=bytes((-len(out))%4)
         flags=0x50000000|(0x10000 if kind==0x80 else 0)

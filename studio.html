@@ -169,8 +169,10 @@ header{padding:16px 2.4%}
 #inbox23 h3{overflow-wrap:anywhere;margin:16px 0 6px;font-size:20px}#inbox23 small{color:#9aead7;letter-spacing:.08em}
 #inbox23 p{color:#d4dfee;line-height:1.5}#connections #progress23{display:block;padding:0;border:0;height:5px;background:#ffffff20;border-radius:8px;overflow:hidden}
 #connections #progress23 div{height:100%;background:#85e2c6}#sessions>div{flex-wrap:wrap}#sessions>div>div{min-width:160px;flex:1}
+#online24{background:linear-gradient(125deg,#173638,#202c45);color:#eefaff;padding:20px;border:1px solid #35525b;border-radius:18px}
+#online24 small{color:#95ead4;letter-spacing:.1em}#online24 p{color:#cee0eb;line-height:1.5}#online24 button{font-size:14px}
 </style>
-<header><h1><b>▰</b> Pulse Deck &nbsp; <small>STUDIO 2.3</small></h1><span id=msg role=status></span><button id=personal19>Profiles</button><button id=control18>Control center</button><button id=devices>Devices</button><button id=showTemplates>Templates</button><button id=library>Action packs</button><button id=tools>Planner &amp; snippets</button><button id=backup>Export</button><button id=importBtn>Restore</button><input hidden type=file accept=".json" id=restore>
+<header><h1><b>▰</b> Pulse Deck &nbsp; <small>STUDIO 2.4</small></h1><span id=msg role=status></span><button id=personal19>Profiles</button><button id=control18>Control center</button><button id=devices>Devices</button><button id=showTemplates>Templates</button><button id=library>Action packs</button><button id=tools>Planner &amp; snippets</button><button id=backup>Export</button><button id=importBtn>Restore</button><input hidden type=file accept=".json" id=restore>
 <button id=pair>Pair phone</button><button id=save>Save to PC</button></header>
 <main><section id=widgets><input id=widgetSearch placeholder="Search widgets" aria-label="Search widgets"><h2 style="margin:12px 0 0">Widget library</h2><p>Drag onto the dashboard or click to fill the selected tile.</p><div id=shelf></div></section>
 <section><small>DASHBOARD</small><nav><button id=work>Work</button><button id=writing>Writing</button><span id=pageList></span><button id=preview16>Stage preview</button><button id=share17>Export page</button><button id=load17>Import page</button><input hidden type=file id=pageFile17 accept=".json"><button id=addPage>+ Page</button><button id=commands20 title="Ctrl + Shift + P">Commands</button><button id=find13>Find · Ctrl K</button><button id=rename hidden>Rename</button><button id=removePage hidden>Remove</button></nav>
@@ -307,7 +309,13 @@ header{padding:16px 2.4%}
 <dialog id=symbols><nav><h2>Choose an icon</h2><button class=done>Done</button></nav><input type=search placeholder="Search by category or symbol" id=iconSearch><div class=row><input id=pinName22 placeholder="Name this tile’s icon" maxlength=24 aria-label="Saved icon name"><button id=pin22>Save tile icon</button></div><small id=note22 role=status></small><nav id=groups></nav><div id=iconTray></div></dialog>
 <dialog id=palette20><nav><h2>Commands</h2><button class=done>Close</button></nav><input id=query20 aria-label="Search commands" placeholder="Search commands and pages"><div id=results20></div><small>↑ ↓ Select　 Enter Open　 Esc Close</small></dialog>
 <dialog id=templates><nav><h2>Templates</h2><button class=done>Done</button></nav><p>Choose a starting point. Your saved dashboard stays active until you select Save to PC.</p><div id=tplList></div><p id=tplError></p></dialog>
-<dialog id=updates><nav><h2>Check a release</h2><button class=done>Done</button></nav><p>Installed Studio version 2.3. Studio checks signed Pulse Deck manifests in Downloads every five minutes while visible. Select a signed Pulse Deck release manifest and a downloaded package. Files are checked locally. Nothing is installed automatically.</p><label>Release manifest<input type=file id=manifest accept=".json"></label><label>Android or Windows package<input id=package type=file accept=".apk,.exe"></label><button id=verify>Verify package</button><p id=outcome role=status></p></dialog>
+<dialog id=updates><nav><h2>Check a release</h2><button class=done>Done</button></nav><section id=online24><small>GITHUB RELEASES &nbsp; / &nbsp; INSTALLED 2.4</small>
+<h3 id=status24 role=status>Checking release status…</h3>
+<button id=check24>Check GitHub now</button>
+<div id=packages24 hidden><nav><button class=active id=windows24>Download Windows installer</button><button id=android24>Download Android APK</button></nav>
+<p>Export your dashboard and quit Pulse in the tray before running the installer. On your phone, open the APK in Files and approve the update. Keep both devices on the same version.</p></div>
+<p>Pulse checks every six hours while running. Packages are verified before download to your device. Installation requires your approval.</p></section>
+<h3>Verify a local package</h3><label>Release manifest<input type=file id=manifest accept=".json"></label><label>Android or Windows package<input id=package type=file accept=".apk,.exe"></label><button id=verify>Verify package</button><p id=outcome role=status></p></dialog>
 <dialog id=catalog><nav><h2>Action packs</h2><button id=donePacks>Done</button></nav><p>Local shortcut packs. Review the shortcuts before adding a pack to your action menu.</p><div id=packs></div><p id=packStatus></p></dialog><dialog id=planner>
 <nav><h2>Planner</h2><button id=finish>Done</button></nav>
 <p>Items sync with every paired controller. Dates use the PC’s local time.</p>
@@ -918,7 +926,7 @@ $('iconSearch').oninput=icons
 $('chooseIcon').onclick=()=>{icons();$('symbols').showModal();library22()}
 for(const id of ['palette20','sound14','launcher13','search13','scheduler12','palette12','autoDialog','toolsPanel','symbols','templates','connections','updates'])$(id).querySelector('.done').onclick=()=>$(id).close()
 $('showTemplates').onclick=()=>$('templates').showModal()
-for(const [name,desc] of [['Command Desk','Virtual desktops, performance and audio · six pages'],['Flow','Pulse 2.3 · timing, planning and quick controls'],['Everyday','Five pages · productivity, media, coding and a countdown'],['Focus','Two pages · Pomodoro, calendar and writing'],['Studio Pro','Per-app audio, Discord and productivity tools'],['Productivity','Five pages · planning, tasks and clipboard'],['Studio','Music, recording and performance graphs'],['Orbit','Quick actions, media, alerts and a radial menu']]){
+for(const [name,desc] of [['Command Desk','Virtual desktops, performance and audio · six pages'],['Flow','Pulse 2.4 · timing, planning and quick controls'],['Everyday','Five pages · productivity, media, coding and a countdown'],['Focus','Two pages · Pomodoro, calendar and writing'],['Studio Pro','Per-app audio, Discord and productivity tools'],['Productivity','Five pages · planning, tasks and clipboard'],['Studio','Music, recording and performance graphs'],['Orbit','Quick actions, media, alerts and a radial menu']]){
  const b=document.createElement('button'),sub=document.createElement('small')
  b.textContent=name;sub.textContent=desc;b.append(sub)
  b.onclick=async()=>{
@@ -1015,7 +1023,41 @@ $('connections').addEventListener('close',()=>{$('text13').value=''})
 $('devices').onclick=()=>{$('connections').showModal();inspectDevices()}
 $('checkNow').onclick=()=>inspectDevices()
 setInterval(()=>{if($('connections').open&&!document.hidden)inspectDevices()},5000)
-$('versions').onclick=()=>$('updates').showModal()
+let remote24='',downloading24=false
+function render24(result){
+ remote24=result.version||''
+ $('status24').textContent=result.message
+ $('packages24').hidden=!remote24
+ $('versions').textContent=remote24?'Update to '+remote24:'Check release'
+ $('versions').classList.toggle('active',!!remote24)
+}
+async function check24(force){
+ if(document.hidden||!location.host||downloading24)return
+ if(force){$('status24').textContent='Checking GitHub…';$('check24').disabled=true}
+ try{render24(await request({github:force?'check':'status'}))}
+ catch{if(force)$('status24').textContent='Studio is unavailable. Reopen it from the tray.'}
+ finally{if(force)$('check24').disabled=false}
+}
+$('versions').onclick=()=>{$('updates').showModal();check24(false)}
+$('check24').onclick=()=>check24(true)
+for(const target of ['windows','android'])$(target+'24').onclick=async()=>{
+ if(!remote24||downloading24)return
+ const version=remote24
+ downloading24=true
+ $('check24').disabled=true
+ $('status24').textContent='Downloading and verifying '+version+'…'
+ try{
+ const response=await fetch('/studio',{method:'POST',headers:{Authorization:key,'Content-Type':'application/json'},body:JSON.stringify({package:target,version})})
+ if(!response.ok)throw Error()
+ const a=document.createElement('a')
+ a.download='PulseDeck-'+version+(target==='windows'?'-Setup.exe':'.apk')
+ a.href=URL.createObjectURL(await response.blob());a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ $('status24').textContent='Verified '+a.download+' · Check browser downloads.'
+ }catch{$('status24').textContent='Download failed verification or was interrupted. Check again before installing.'}
+ finally{downloading24=false;$('check24').disabled=false}
+}
+setInterval(()=>check24(false),60000)
+
 const from64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
 $('verify').onclick=async()=>{
  const out=$('outcome');out.textContent='Checking…'
@@ -1028,7 +1070,7 @@ $('verify').onclick=async()=>{
  const info=JSON.parse(payload)
  const sum=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('')
  if(info.product!=='Pulse Deck'||!Object.values(info.files).includes(sum))throw Error('File does not match the signed release.')
- const newer=info.version.localeCompare('2.3',undefined,{numeric:true})
+ const newer=info.version.localeCompare('2.4',undefined,{numeric:true})
  out.textContent='Verified · Pulse Deck '+info.version+' · '+(newer>0?'Newer build. Back up your layout and quit Pulse before upgrading.':newer===0?'Same version as Studio.':'Older build. Keep the current version.')
  }catch(e){out.textContent='Not verified · '+e.message}
 }
@@ -1451,6 +1493,7 @@ $('pageFile17').onchange=async e=>{
 async function notice17(){
  if(document.hidden||!location.host)return
  try{
+ await check24(false);if(remote24)return
  const {newer}=await request({tools:{updates:true}})
  $('versions').textContent=newer?'Release '+newer+' available':'Check release'
  $('versions').classList.toggle('active',!!newer)

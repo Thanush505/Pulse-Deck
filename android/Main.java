@@ -14,6 +14,7 @@ import com.google.zxing.common.HybridBinarizer;
 import com.google.zxing.qrcode.QRCodeReader;
 
 public class Main extends Activity {
+    final Updates updates=new Updates(this);
     final Sounds sounds=new Sounds();
     final Handler ui=new Handler(Looper.getMainLooper());
     final ExecutorService worker=Executors.newSingleThreadExecutor();
@@ -128,6 +129,7 @@ public class Main extends Activity {
         }
         discovery=new Discovery(this);
         if(visible)discovery.begin();
+        root.addView(button("Check for updates",()->updates.check(true)),-1,dp(48));
         root.addView(text("Direct USB  ·  USB.cmd",15));
         EditText input=new EditText(this);input.setHint("8-character PC code");input.setSingleLine();root.addView(input,-1,-2);
         root.addView(button("Connect by cable",()->connect(new JSONArray().put("http://127.0.0.1:8766").put(input.getText().toString().trim()).put("").toString())),-1,dp(56));
@@ -228,7 +230,7 @@ public class Main extends Activity {
                         dashboard.images=media.optJSONObject("assets");
                     }
                     samples++;totalMs+=ms;peakMs=Math.max(peakMs,ms);
-                    if(state==null&&!"2.3".equals(response.optString("version")))
+                    if(state==null&&!"2.4".equals(response.optString("version")))
                         Toast.makeText(this,"PC and Android versions differ. Update both to the same release.",Toast.LENGTH_LONG).show();
                     state=response;dashboard.sample(response);refresh();
                     if(response.has("notice"))Toast.makeText(this,response.optString("notice"),Toast.LENGTH_LONG).show();
@@ -316,7 +318,7 @@ public class Main extends Activity {
             }
             JSONObject m=state.getJSONObject("metrics");
             stats.setText("CPU "+m.getInt("cpu")+"%    ·    RAM "+m.getInt("ram")+"%    ·    GPU "+(m.isNull("gpu")?"—":m.getInt("gpu")+"%"));
-        }catch(Exception e){home("Use Pulse Deck 2.3 on your PC.");}
+        }catch(Exception e){home("Use Pulse Deck 2.4 on your PC.");}
     }
     SeekBar.OnSeekBarChangeListener listener(String name){
         return new SeekBar.OnSeekBarChangeListener(){
@@ -432,6 +434,7 @@ public class Main extends Activity {
     void stopCamera(){if(camera!=null){camera.setPreviewCallback(null);camera.stopPreview();camera.release();camera=null;}}
     protected void onActivityResult(int code,int result,android.content.Intent data){
         super.onActivityResult(code,result,data);
+        if(code==74){updates.save(result==RESULT_OK&&data!=null?data.getData():null);return;}
         if(code==73){Share.selected(this,result==RESULT_OK&&data!=null?data.getData():null);return;}
         if(code==72&&result==RESULT_OK&&data!=null&&data.getData()!=null)sounds.importClip(this,data.getData());
     }
@@ -443,7 +446,7 @@ public class Main extends Activity {
         if(link!=null&&!busy&&!tracking){powerMode();Main.this.run("state");}
         ui.postDelayed(this,retries>0?Math.max(600,retryAt-SystemClock.elapsedRealtime()):link==null||eco()?5000:1800);
     }}};
-    protected void onResume(){super.onResume();visible=true;if(retries>0)retryAt=0;ui.removeCallbacks(poll);for(android.graphics.drawable.AnimatedImageDrawable a:dashboard.running)if(!eco())a.start();if(discovery!=null&&!discovery.active)discovery.begin();ui.post(poll);}
-    protected void onPause(){visible=false;for(android.graphics.drawable.AnimatedImageDrawable a:dashboard.running)a.stop();if(discovery!=null)discovery.stop();ui.removeCallbacks(poll);if(camera!=null)home("Scan again when ready.");super.onPause();}
-    protected void onDestroy(){sounds.release();stopSearch();dashboard.clear();stopCamera();link=null;worker.shutdown();super.onDestroy();}
+    protected void onResume(){super.onResume();visible=true;updates.start();if(retries>0)retryAt=0;ui.removeCallbacks(poll);for(android.graphics.drawable.AnimatedImageDrawable a:dashboard.running)if(!eco())a.start();if(discovery!=null&&!discovery.active)discovery.begin();ui.post(poll);}
+    protected void onPause(){updates.pause();visible=false;for(android.graphics.drawable.AnimatedImageDrawable a:dashboard.running)a.stop();if(discovery!=null)discovery.stop();ui.removeCallbacks(poll);if(camera!=null)home("Scan again when ready.");super.onPause();}
+    protected void onDestroy(){updates.close();sounds.release();stopSearch();dashboard.clear();stopCamera();link=null;worker.shutdown();super.onDestroy();}
 }

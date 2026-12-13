@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+from updates import Updates
 import subprocess
 import webbrowser
 from aiohttp import web
@@ -15,6 +16,7 @@ import qrcode
 
 class Studio:
     def __init__(self, service, addresses, fingerprint):
+        self.updates=Updates()
         self.service = service
         self.welcome = service.mode!="Demo"
         self.secret = secrets.token_urlsafe(32)
@@ -64,6 +66,21 @@ class Studio:
             payload = await req.json()
             if not isinstance(payload, dict):
                 raise ValueError()
+            if set(payload)=={'github'}:
+                if payload['github']=='status':
+                    result=self.updates.status
+                elif payload['github']=='check':
+                    result=await self.updates.check(force=True)
+                else:
+                    raise ValueError()
+                return web.json_response(result,headers={'Cache-Control':'no-store'})
+            if set(payload)=={'package','version'}:
+                try:
+                    name,raw=await self.updates.download(payload['version'],payload['package'])
+                except Exception:
+                    return web.json_response({'error':'Download verification failed'},status=409)
+                return web.Response(body=raw,content_type='application/octet-stream',
+                    headers={'Content-Disposition':f'attachment; filename="{name}"','Cache-Control':'no-store'})
             if set(payload)=={'tools'}:
                 result=await self.service.worker_call(self.service.backend.tools,payload['tools'])
                 return web.json_response(result,headers={'Cache-Control':'no-store'})
@@ -72,7 +89,7 @@ class Studio:
                 if self.current_pin!=self.service.backend.pin:
                     self.refresh_codes()
                 self.service.changed.set() if payload['devices'].get('op','list')!='list' else None
-                return web.json_response(dict(result,mode=self.service.mode,version='2.3',
+                return web.json_response(dict(result,mode=self.service.mode,version='2.4',
                     bridge=self.service.bridge.status if self.service.bridge else 'Off',
                     streams=len(self.service.clients),addresses=self.addresses,
                     fingerprint=self.fingerprint),headers={'Cache-Control':'no-store'})

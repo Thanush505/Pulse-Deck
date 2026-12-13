@@ -1,7 +1,7 @@
 Unicode True
-Name "Pulse Deck 2.3"
+Name "Pulse Deck 2.4"
 OutFile "PulseDeck-Setup.exe"
-InstallDir "$LOCALAPPDATA\Programs\Pulse Deck 2.3"
+InstallDir "$LOCALAPPDATA\Programs\Pulse Deck"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ShowInstDetails show
@@ -20,8 +20,8 @@ Section "Pulse Deck"
  CreateShortcut "$SMPROGRAMS\Pulse Deck\Direct USB.lnk" "$INSTDIR\runtime\pythonw.exe" '"$INSTDIR\launch.py" --usb'
  CreateShortcut "$SMPROGRAMS\Pulse Deck\Instructions.lnk" "$INSTDIR\README.txt"
  CreateShortcut "$SMPROGRAMS\Pulse Deck\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseDeck23" "DisplayName" "Pulse Deck 2.3"
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseDeck23" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseDeck" "DisplayName" "Pulse Deck 2.4"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseDeck" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  Exec '"$INSTDIR\runtime\pythonw.exe" "$INSTDIR\launch.py"'
 SectionEnd
 Section /o "Start Pulse in the tray when I sign in"
@@ -36,7 +36,7 @@ Section "Uninstall"
  Delete "$SMPROGRAMS\Pulse Deck\Instructions.lnk"
  Delete "$SMPROGRAMS\Pulse Deck\Uninstall.lnk"
  RMDir "$SMPROGRAMS\Pulse Deck"
- DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseDeck23"
+ DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseDeck"
  Delete "$INSTDIR\Uninstall.exe"
  RMDir "$INSTDIR"
 SectionEnd

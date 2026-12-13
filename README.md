@@ -2,7 +2,7 @@
 
 Turn an Android phone or tablet into a customizable control panel for a Windows PC. Build a dashboard in Studio, pair the phone, then use touch controls to run shortcuts, adjust app volume, or switch virtual desktops.
 
-**v2.3 release candidate** · Windows x64 · Android 9+ · Wi-Fi and USB
+**v2.4 release candidate** · Windows x64 · Android 9+ · Wi-Fi and USB
 
 ![Command Desk in Studio showing desktop shortcuts, CPU and RAM graphs, and a volume dial with sample data](docs/dashboard.png)
 
@@ -46,6 +46,14 @@ This repository contains source code. Build the Android APK using the [build ins
 
 Auto and Direct USB require [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools) with `adb` on PATH and USB debugging enabled on a trusted computer. Quit the running Pulse Deck tray app before changing launchers. If a command fails during a connection change, check the PC before repeating it.
 
+## Updates in v2.4
+
+Install v2.4 manually once on both devices. For a Windows upgrade from v2.3, export your layout, quit Pulse Deck in the tray, back up the database, and uninstall the old version before installing v2.4. On Android, install the matching signed APK over the existing app to keep your data.
+
+Both apps check the latest stable GitHub release at startup and roughly every six hours while active. Check on demand in **Studio → Check release → Check GitHub now** or **Android → Settings → Check for updates**. Studio can fetch the verified installer and APK. Android can save the verified APK directly. Open the downloaded package and approve installation on each device. Keep both on the same version.
+
+See [Publishing updates](UPDATES.md) for the required asset names, manifest signature and release process. Local controls work without internet access.
+
 ## New in v2.3
 
 - Keep up to 12 text clips in the Android clipboard panel, search them, and star favorites. Closing the panel clears the shelf.
@@ -81,4 +89,4 @@ python make_offline.py PulseDeck-Offline.html
 
 The offline editor can export layouts for Studio. Live controls require the Windows service. Windows data is stored under `%LOCALAPPDATA%\PulseDeck`. Quit the tray app before backing up `pulse.sqlite3`. Keep databases, signing keys, and passwords outside version control.
 
-**Testing status** — 101 backend tests passed for v2.3. Physical Android and Windows pairing, USB handoff, and hardware controls still need real-device validation.
+**Testing status** — Backend and update tests run with Python unittest. Physical Android and Windows pairing, USB handoff, and hardware controls still need real-device validation.
