@@ -235,10 +235,58 @@ dialog::backdrop{background:#050912ba;backdrop-filter:blur(5px)}
 #liveSync{width:18px;height:18px;margin:0;accent-color:var(--lime)}
 #syncLabel:has(:checked){color:var(--lime)}
 </style>
-<header><h1><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#72e6c6"/><path d="M7 25H14L20 11L27 37L33 22L36 25H41" fill="none" stroke="#0e121b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Pulse Deck <small>STUDIO 2.6</small></h1><label id=syncLabel title="Automatically save edits and send page changes to paired controllers"><input id=liveSync type=checkbox autocomplete=off>Live sync</label><span id=msg role=status></span><button id=pair><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 2H17V22H7Z M11 19H13"/></svg>Pair phone</button><button id=save><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4H16L20 8V20H4Z M8 4V10H15V4 M9 20V15H15V20"/></svg>Save to PC</button></header><nav class=utility aria-label="Studio tools"><button class=active id=smartOpen>Smart tools</button><button id=personal19>Profiles</button><button id=control18>Control center</button><button id=devices>Devices</button><button id=showTemplates>Templates</button><button id=library>Action packs</button><button id=tools>Planner &amp; snippets</button><button id=versions>Check for Updates</button><button id=backup>Export</button><button id=importBtn>Restore</button><input hidden type=file accept=".json" id=restore>
+<style>
+/* Keep hit areas stationary while the control provides feedback. */
+@media(prefers-reduced-motion:no-preference){
+ button{transition:background-color .16s,border-color .16s,box-shadow .18s,filter .15s,scale .15s cubic-bezier(.22,.8,.24,1)}
+ button:active:not(:disabled):not(.moving){scale:.972;transition-duration:65ms}
+ #grid button:active{transform:none}
+ #grid button.moving{transition:none;scale:1}
+ #grid button i{transition:translate .18s ease-out}
+ dialog[open]{animation:sheetIn .195s cubic-bezier(.2,.76,.25,1)}
+ dialog[open]::backdrop{animation:veilIn .18s ease-out}
+ details[open]>:not(summary){animation:unfoldIn .17s ease-out}
+ dialog[open] #surface16 .deck16{animation:unfoldIn .19s ease-out}
+ #msg[data-tone=busy]::before{animation:statusSpin .85s linear infinite}
+ @media(hover:hover){
+  #grid button:not(.moving):hover i{translate:0 -2px}
+  #shelf button:hover,#looks button:hover,#pcResults button:hover{box-shadow:inset 0 0 0 1px var(--lime)}
+ }
+}
+@keyframes sheetIn{from{opacity:0;translate:0 9px;scale:.987}to{opacity:1;translate:0 0;scale:1}}
+@keyframes veilIn{from{opacity:0}to{opacity:1}}
+@keyframes unfoldIn{from{opacity:.42;translate:0 -4px}to{opacity:1;translate:0 0}}
+@keyframes statusSpin{to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after,*::backdrop{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ #grid button:active,#surface16 button:active{transform:none;filter:brightness(1.12)}
+}
+:focus-visible{outline:3px solid var(--lime,#72e6c6);outline-offset:3px}
+#statusText[data-tone=busy],#msg[data-tone=busy]{color:#95ccff}
+#statusText[data-tone=error],#msg[data-tone=error]{color:#ffab9d}
+.light :is(#statusText,#msg)[data-tone=error]{color:#a12921}
+.light :is(#statusText,#msg)[data-tone=busy]{color:#2455a3}
+#msg:not(:empty){display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:550;line-height:1.35}
+#msg[data-tone]::before{content:"";flex:none;width:7px;height:7px;background:currentColor;border-radius:50%}
+#msg[data-tone=busy]::before{width:11px;height:11px;border:2px solid currentColor;border-right-color:transparent;background:none}
+#msg[data-tone=ok]{color:var(--lime)}
+#msg[data-tone=ok]::before{content:"✓";width:auto;height:auto;font-weight:bold;background:none}
+#msg[data-tone=draft]{color:#ffcf82}
+.light #msg[data-tone=draft]{color:#824a08}
+#grid button .grip{transition:opacity .14s}
+#grid button:is(:hover,.selected) .grip{opacity:1}
+#panelStyles summary{font-weight:600}
+#panelStyles summary::marker{color:var(--lime)}
+#looks button[aria-pressed=true]{border-color:var(--lime)}
+#pcLayouts button[aria-pressed=true]{background:var(--lime);color:#0e1c27}
+#grid button:focus-visible{outline-offset:-4px}
+</style>
+<header><h1><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#72e6c6"/><path d="M7 25H14L20 11L27 37L33 22L36 25H41" fill="none" stroke="#0e121b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Pulse Deck <small>STUDIO 2.6.1</small></h1><label id=syncLabel title="Automatically save edits and send page changes to paired controllers"><input id=liveSync type=checkbox autocomplete=off>Live sync</label><span id=msg role=status></span><button id=pair><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 2H17V22H7Z M11 19H13"/></svg>Pair phone</button><button id=save><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4H16L20 8V20H4Z M8 4V10H15V4 M9 20V15H15V20"/></svg>Save to PC</button></header><nav class=utility aria-label="Studio tools"><button class=active id=smartOpen>Smart tools</button><button id=personal19>Profiles</button><button id=control18>Control center</button><button id=devices>Devices</button><button id=showTemplates>Templates</button><button id=library>Action packs</button><button id=tools>Planner &amp; snippets</button><button id=versions>Check for Updates</button><button id=backup>Export</button><button id=importBtn>Restore</button><input hidden type=file accept=".json" id=restore>
 </nav>
 <main><section id=widgets><h2>Widget library</h2><p>Drag to place, or click to replace the selected tile.</p><input id=widgetSearch placeholder="Search widgets" aria-label="Search widgets"><div id=shelf></div></section>
-<section><div class=workspaceTitle><h2>Dashboard</h2><button id=preview16><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4H20V17H4Z M9 21H15 M12 17V21"/></svg>Stage preview</button></div><nav class=pageTabs aria-label="Dashboard pages"><button id=work>Work</button><button id=writing>Writing</button><span id=pageList></span><button id=addPage>+ Page</button></nav><nav class=editTools aria-label="Page tools"><button id=share17>Export page</button><button id=load17>Import page</button><input hidden type=file id=pageFile17 accept=".json"><button id=commands20 title="Ctrl + Shift + P">Commands</button><button id=find13>Find · Ctrl K</button><button id=rename hidden>Rename</button><button id=removePage hidden>Remove</button></nav>
+<section><div class=workspaceTitle><h2>Dashboard</h2><button id=pcAdd class=active style="margin-left:auto">＋ Add PC app</button><button id=preview16><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4H20V17H4Z M9 21H15 M12 17V21"/></svg>Stage preview</button></div><nav class=pageTabs aria-label="Dashboard pages"><button id=work>Work</button><button id=writing>Writing</button><span id=pageList></span><button id=addPage>+ Page</button></nav><nav class=editTools aria-label="Page tools"><button id=share17>Export page</button><button id=load17>Import page</button><input hidden type=file id=pageFile17 accept=".json"><button id=commands20 title="Ctrl + Shift + P">Commands</button><button id=find13>Find · Ctrl K</button><button id=rename hidden>Rename</button><button id=removePage hidden>Remove</button></nav>
+<details id=panelStyles><summary>Panel designer</summary><div id=looks></div><div class=pcBar id=pcLayouts><strong>Layout</strong></div>
+<div class=pcBar><label>Tile finish<select id=panelFinish><option value=flat>Solid</option><option value=fade>Gradient</option><option value=edge>Outline</option><option value=stripe>Accent bar</option></select></label><label>Accent<input type=color id=tint></label><button id=styleCopy>Copy style to page</button><button id=lineIcons title="Add line icons to supported actions with no image">Add line icons</button><button id=styleUndo>Undo style</button></div></details>
 <div id=grid></div><p>Drag to move or swap. Drag a corner to resize. Readings are previews.</p>
 <nav><button class=active id=openTools>PC tools</button><button id=audio14>Audio &amp; startup</button><button id=automate>Automation</button><button id=schedule12>Schedules</button><button id=undo>Undo move</button><button id=pack>Reset positions</button></nav><article><h2>Ready-made pages</h2><p>Add nine editable controls to a new page.</p><nav><button id=prod16>+ Productivity</button><button id=media16>+ Media</button><button id=meet19>+ Meetings</button><button id=desktop19>+ Desktops</button></nav></article><article><h2>Routines</h2><p>Choose a routine for the selected tile. Review the steps before applying.</p><div id=routines19></div></article><article><h2>App panels</h2><p>Add a page of shortcuts and match it to the foreground app in Auto mode.</p><div id=panelButtons></div></article><article><h2>Appearance</h2><nav><button id=glass16>Glass</button><button id=images18>Images</button><button id=backups18>Backups</button><button id=theme12>Build theme</button><button id=light>Light mode</button><button id=slate>Graphite</button><button id=berry>Plum</button><button id=ocean>Ocean</button><button id=ember>Ember</button></nav><div class=row><label>Background<input type=color id=bg></label><label>Icon accent<input type=color id=accent></label></div><details><summary>Wallpaper</summary><label>PNG, JPEG or animated GIF · up to 1.2 MB<input type=file id=wall accept="image/png,image/jpeg,image/gif"></label><button id=clearWall>Remove wallpaper</button></details>
 <details><summary>Spotify &amp; OBS</summary><p>Start playback in Spotify for Windows. Assign Spotify actions to tiles to control that session.</p><p>Enable OBS WebSocket v5 on local port 4455. The password stays in memory until Pulse quits or you disconnect OBS. All paired devices can trigger OBS actions while enabled.</p>
@@ -372,15 +420,15 @@ dialog::backdrop{background:#050912ba;backdrop-filter:blur(5px)}
 <dialog id=symbols><nav><h2>Choose an icon</h2><button class=done>Done</button></nav><input type=search placeholder="Search by category or symbol" id=iconSearch><div class=row><input id=pinName22 placeholder="Name this tile’s icon" maxlength=24 aria-label="Saved icon name"><button id=pin22>Save tile icon</button></div><small id=note22 role=status></small><nav id=groups></nav><div id=iconTray></div></dialog>
 <dialog id=palette20><nav><h2>Commands</h2><button class=done>Close</button></nav><input id=query20 aria-label="Search commands" placeholder="Search commands and pages"><div id=results20></div><small>↑ ↓ Select　 Enter Open　 Esc Close</small></dialog>
 <dialog id=templates><nav><h2>Templates</h2><button class=done>Done</button></nav><p>Choose a starting point. Your saved dashboard stays active until you select Save to PC.</p><div id=tplList></div><p id=tplError></p></dialog>
-<dialog id=updates><nav><h2>Check for Updates</h2><button class=done>Done</button></nav><section id=online24><small>GITHUB RELEASES &nbsp; / &nbsp; INSTALLED 2.6</small>
+<dialog id=updates><nav><h2>Check for Updates</h2><button class=done>Done</button></nav><section id=online24><small>GITHUB RELEASES &nbsp; / &nbsp; INSTALLED 2.6.1 · IN-PLACE UPDATES</small>
 <h3 id=status24 role=status>Checking release status…</h3>
 <p id=latest24></p><details id=notesBox hidden><summary>Release notes</summary><p id=notes24 style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:28vh;overflow:auto"></p></details>
 <progress id=progress24 hidden style="width:100%"></progress>
 <button id=check24>Check for Updates</button>
-<div id=packages24 hidden><nav><button class=active id=windows24>Update Now · Windows</button><button id=android24>Download Android APK</button></nav>
-<p>Export your dashboard and quit Pulse in the tray before running the installer. On your phone, open the APK in Files and approve the update. Keep both devices on the same version.</p></div>
-<p>Pulse checks every six hours while running. Packages are verified before download to your device. Installation requires your approval.</p></section>
-<h3>Verify a local package</h3><label>Release manifest<input type=file id=manifest accept=".json"></label><label>Android or Windows package<input id=package type=file accept=".apk,.exe"></label><button id=verify>Verify package</button><p id=outcome role=status></p></dialog>
+<div id=packages24 hidden><nav><button class=active id=windows24>Update &amp; restart Windows app</button><button id=android24>Download Android APK</button></nav>
+<p>Windows updates the installed app and reopens Studio. Save your changes first. Android APKs go to Downloads.</p></div>
+<p>Pulse checks every six hours while running. Pulse verifies the signed manifest and checksum before installation.</p></section>
+<h3>Optional file verification</h3><p>For manual checks only. This does not install updates.</p><label>Release manifest<input type=file id=manifest accept=".json"></label><label>Android or Windows package<input id=package type=file accept=".apk,.exe"></label><button id=verify>Verify package</button><p id=outcome role=status></p></dialog>
 <dialog id=catalog><nav><h2>Action packs</h2><button id=donePacks>Done</button></nav><p>Local shortcut packs. Review the shortcuts before adding a pack to your action menu.</p><div id=packs></div><p id=packStatus></p></dialog><dialog id=planner>
 <nav><h2>Planner</h2><button id=finish>Done</button></nav>
 <p>Items sync with every paired controller. Dates use the PC’s local time.</p>
@@ -399,6 +447,44 @@ dialog::backdrop{background:#050912ba;backdrop-filter:blur(5px)}
 </dialog>
 <dialog id=popup><h2>Connect your Android</h2><p>Choose the PC address reachable from your phone. Scan this private code inside Pulse Deck.</p><select id=address></select><img id=qr alt="Pairing QR code"><p>Discovery fingerprint &nbsp; <b id=fp></b></p><p>Pairing code &nbsp; <b id=name></b></p><button id=close>Done</button></dialog>
 <script>
+const uxReduce=matchMedia('(prefers-reduced-motion: reduce)')
+const uxRunning=new WeakMap()
+function uxPlay(el,frames,ms=195){
+ if(!el||uxReduce.matches||!el.animate)return
+ uxRunning.get(el)?.cancel()
+ uxRunning.set(el,el.animate(frames,{duration:ms,easing:'cubic-bezier(.18,.78,.26,1)'}))
+}
+let uxPage=-1
+function uxPageChange(page){
+ if(uxPage===page)return
+ const direction=uxPage<0?0:Math.sign(page-uxPage)
+ uxPage=page
+ uxPlay(document.getElementById('grid'),[{opacity:.58,translate:direction*16+'px '+(direction?0:6)+'px'},{opacity:1,translate:'0 0'}],205)
+}
+function uxStatus(el){
+ if(!el)return
+ let previous=''
+ const update=()=>{
+  const text=el.textContent
+  const tone=/stopped|failed|error|offline|disconnected|unavailable|could not/i.test(text)?'error':
+   /sending|pending|reconnecting|connecting/i.test(text)?'busy':
+   /saved to pc|page sent|live|polling/i.test(text)?'ok':
+   /draft|unsaved/i.test(text)?'draft':''
+  if(previous===tone)return
+  previous=tone
+  if(tone)el.dataset.tone=tone
+  else delete el.dataset.tone
+  uxPlay(el,[{opacity:.58},{opacity:1}],145)
+ }
+ new MutationObserver(update).observe(el,{childList:true,characterData:true,subtree:true})
+ update()
+}
+uxStatus(document.getElementById('msg')||document.getElementById('statusText'))
+document.addEventListener('pointerdown',e=>{
+ const grid=e.target.closest('#grid')
+ if(grid){uxRunning.get(grid)?.cancel();for(const item of grid.children)uxRunning.get(item)?.cancel()}
+},true)
+
 const $=id=>document.getElementById(id), key=location.hash.slice(1)||sessionStorage.editor
 sessionStorage.editor=key;history.replaceState(null,'','/')
 let data,profile=0,chosen=0,steps=[],dirty=false
@@ -426,6 +512,7 @@ async function publishDashboard(manual){
  if(!data)return
  if(saving){queuedSave=queuedSave||manual;return}
  saving=true
+ $('save').setAttribute('aria-busy','true')
  const page=profile,count=editCount,full=dirty||manual
  const {revision,layouts,design}=data
  $('msg').textContent='Sending '+design.pages[page]+'…'
@@ -441,6 +528,7 @@ async function publishDashboard(manual){
   $('msg').textContent='Sync stopped · '+e.message
  }finally{
   saving=false
+  $('save').removeAttribute('aria-busy')
   if(queuedSave){queuedSave=false;publishDashboard(true)}
   else if(liveSync.checked&&(count!==editCount||page!==profile))scheduleSync()
  }
@@ -610,6 +698,7 @@ $('light').onclick=()=>{
 function draw(){
  document.body.classList.toggle('light',data.design.theme==='Light')
  $('light').textContent=data.design.theme==='Light'?'Dark mode':'Light mode'
+ uxPageChange(profile)
  $('grid').replaceChildren();$('grid').style.background=data.design.background
  $('grid').style.setProperty('--accent',data.design.accent)
  $('work').className=profile===0?'active':'';$('writing').className=profile===1?'active':''
@@ -623,6 +712,8 @@ function draw(){
  if(!wall&&data.design.theme==='Glass')$('grid').style.backgroundImage='linear-gradient(135deg,#193953,'+data.design.background+',#35294d)'
  $('grid').style.backgroundSize='cover'
  $('grid').style.backgroundPosition='center'
+ for(const b of $('pcLayouts').querySelectorAll('button'))b.setAttribute('aria-pressed',String(tiles().map(t=>t.rect[2]).join(',')===b.dataset.widths))
+ for(const b of $('looks').children)b.setAttribute('aria-pressed',String(tiles().every(t=>t.color==='#'+b.dataset.palette)))
  row().forEach((a,i)=>{
  const el=document.createElement('button'),icon=document.createElement('i'),t=tiles()[i]
  icon.textContent=t.icon||['⧉','▣','↶','↷','↓','⌕','☷','＋','↺','⇄','▤','▱','⌗','◧','◨','▷','▥','✎','±','♪'][data.base.indexOf(a)]||'✦';icon.style.color=data.design.accent
@@ -648,6 +739,15 @@ function draw(){
  el.style.margin=data.design.gap/2+'px';el.style.borderRadius=t.radius+'px'
  el.className=t.animation
  el.append(icon,t.label||(t.kind==='Action'?a:t.kind==='App audio'?(t.channel||'App audio'):t.kind==='Folder'?data.design.pages[t.target]:t.kind));el.style.background=data.design.theme==='Glass'?'linear-gradient(145deg,'+t.color+'ed,'+t.color+'99)':t.color;el.style.gridColumn='span '+t.size
+ if(t.tint){
+  el.dataset.finish=t.finish
+  icon.style.color=t.tint
+  const rgb=[1,3,5].map(n=>Math.round((parseInt(t.tint.slice(n,n+2),16)+2*parseInt(t.color.slice(n,n+2),16))/3))
+  if(t.finish==='fade')el.style.background='linear-gradient(135deg,rgb('+rgb+'),'+t.color+')'
+  if(t.finish==='edge')el.style.border='2px solid '+t.tint
+  if(t.finish==='stripe')el.style.background='linear-gradient(to right,'+t.tint+' 3.2%,'+t.color+' 3.3%)'
+  el.style.color=parseInt(t.color.slice(1,3),16)*.299+parseInt(t.color.slice(3,5),16)*.587+parseInt(t.color.slice(5),16)*.114>155?'#151b25':'#f5f8ff'
+ }
  if(i===chosen)el.classList.add('selected')
  handles(el,t,i);widgetDrop(el,i)
  $('grid').append(el)
@@ -667,7 +767,8 @@ for(const k of ['sendAlert','clearAlerts'])$(k).onclick=async()=>{
 }
 function select(i){
  if(profile!==lastTab){lastTab=profile;scheduleSync()}
- chosen=i;$('title').textContent='Tile '+(i+1)
+ if(i!==chosen)uxPlay($('title'),[{opacity:.48,translate:'0 3px'},{opacity:1,translate:'0 0'}],145)
+ chosen=i;$('tint').value=tile().tint||data.design.accent;$('panelFinish').value=tile().finish||'flat';$('title').textContent='Tile '+(i+1)
  $('kind').value=tile().kind;$('motion').value=tile().animation;$('caption').value=tile().label
  options('target',data.design.pages);$('target').selectedIndex=tile().target
  $('act').hidden=tile().kind!=='Action';$('dest').hidden=tile().kind!=='Folder'
@@ -1030,7 +1131,7 @@ $('iconSearch').oninput=icons
 $('chooseIcon').onclick=()=>{icons();$('symbols').showModal();library22()}
 for(const id of ['palette20','sound14','launcher13','search13','scheduler12','palette12','autoDialog','toolsPanel','symbols','templates','connections','updates'])$(id).querySelector('.done').onclick=()=>$(id).close()
 $('showTemplates').onclick=()=>$('templates').showModal()
-for(const [name,desc] of [['Command Desk','Virtual desktops, performance and audio · six pages'],['Flow','Pulse 2.6 · timing, planning and quick controls'],['Everyday','Five pages · productivity, media, coding and a countdown'],['Focus','Two pages · Pomodoro, calendar and writing'],['Studio Pro','Per-app audio, Discord and productivity tools'],['Productivity','Five pages · planning, tasks and clipboard'],['Studio','Music, recording and performance graphs'],['Orbit','Quick actions, media, alerts and a radial menu']]){
+for(const [name,desc] of [['Command Desk','Virtual desktops, performance and audio · six pages'],['Flow','Pulse 2.6.1 · timing, planning and quick controls'],['Everyday','Five pages · productivity, media, coding and a countdown'],['Focus','Two pages · Pomodoro, calendar and writing'],['Studio Pro','Per-app audio, Discord and productivity tools'],['Productivity','Five pages · planning, tasks and clipboard'],['Studio','Music, recording and performance graphs'],['Orbit','Quick actions, media, alerts and a radial menu']]){
  const b=document.createElement('button'),sub=document.createElement('small')
  b.textContent=name;sub.textContent=desc;b.append(sub)
  b.onclick=async()=>{
@@ -1135,6 +1236,8 @@ function render24(result){
  $('notes24').textContent=result.notes||''
  $('notesBox').hidden=!result.notes
  $('packages24').hidden=!remote24
+ $('windows24').disabled=!result.inplace||!result.installedApp
+ $('windows24').textContent=!result.installedApp?'Use the installed Windows app':!result.inplace?'No in-place package available':'Update & restart Windows app'
  $('versions').textContent=remote24?'Update to '+remote24:'Check for Updates'
  $('versions').classList.toggle('active',!!remote24)
 }
@@ -1149,6 +1252,10 @@ $('versions').onclick=()=>{$('updates').showModal();check24(true)}
 $('check24').onclick=()=>check24(true)
 for(const target of ['windows','android'])$(target+'24').onclick=async()=>{
  if(!remote24||downloading24)return
+ if(target==='windows'){
+  if(dirty){$('status24').textContent='Save changes to PC before updating.';return}
+  if(!confirm('Install Pulse Deck '+remote24+' in place and restart Pulse Deck? Connected devices will briefly disconnect.'))return
+ }
  const version=remote24
  downloading24=true
  $('check24').disabled=true
@@ -1164,14 +1271,22 @@ for(const target of ['windows','android'])$(target+'24').onclick=async()=>{
   }catch{}
  },450)
  try{
- const response=await fetch('/studio',{method:'POST',headers:{Authorization:key,'Content-Type':'application/json'},body:JSON.stringify({package:target,version})})
+ const response=await fetch('/studio',{method:'POST',headers:{Authorization:key,'Content-Type':'application/json'},body:JSON.stringify(target==='windows'?{install:version}:{package:target,version})})
+ if(target==='windows'){
+  const result=await response.json()
+  if(!response.ok||!result.restarting){$('status24').textContent=result.error||'Update failed. Retry.';return}
+  $('status24').textContent='Verified. Pulse Deck is restarting. Close this tab when the new Studio opens.'
+  $('packages24').hidden=true;remote24=''
+  $('updates').dataset.restart='yes'
+  return
+ }
  if(!response.ok)throw Error()
  const a=document.createElement('a')
- a.download='PulseDeck-'+version+(target==='windows'?'-Setup.exe':'.apk')
+ a.download='PulseDeck-'+version+'.apk'
  a.href=URL.createObjectURL(await response.blob());a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
  $('status24').textContent='Verified '+a.download+' · Check browser downloads.'
  }catch{$('status24').textContent='Download failed verification or was interrupted. Check again before installing.'}
- finally{clearInterval(poll);bar.hidden=true;downloading24=false;$('check24').disabled=false}
+ finally{clearInterval(poll);bar.hidden=true;downloading24=false;$('check24').disabled=$('updates').dataset.restart==='yes'}
 }
 setInterval(()=>check24(false),60000)
 
@@ -1187,7 +1302,7 @@ $('verify').onclick=async()=>{
  const info=JSON.parse(payload)
  const sum=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('')
  if(info.product!=='Pulse Deck'||!Object.values(info.files).includes(sum))throw Error('File does not match the signed release.')
- const newer=info.version.localeCompare('2.6',undefined,{numeric:true})
+ const newer=info.version.localeCompare('2.6.1',undefined,{numeric:true})
  out.textContent='Verified · Pulse Deck '+info.version+' · '+(newer>0?'Newer build. Back up your layout and quit Pulse before upgrading.':newer===0?'Same version as Studio.':'Older build. Keep the current version.')
  }catch(e){out.textContent='Not verified · '+e.message}
 }
@@ -2149,5 +2264,203 @@ function saved22(tray,find){
  if(!tray.childElementCount)tray.textContent=find?'No matches':'Save your first icon above.'
 }
 </script>
+<style>
+#pcPicker{width:min(790px,95vw);padding:24px}
+#pcPicker header{position:static;padding:0 0 14px;justify-content:space-between;background:none}
+#pcPicker h2{margin:0}
+#pcPicker input{min-width:90px;flex:1;margin:0}
+#pcPicker .pcBar,#panelStyles .pcBar{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:10px 0}
+#pcResults{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:8px;max-height:38vh;overflow:auto;padding:3px}
+#pcResults button{text-align:left;display:flex;align-items:center;gap:12px;overflow:hidden}
+#pcResults span{display:grid;place-items:center;min-width:39px;height:39px;border-radius:12px;font-size:16px}
+#pcResults b{overflow-wrap:anywhere}#pcResults small{display:block;opacity:.7;margin-top:4px;font-weight:400}
+#pcResults [aria-pressed=true]{outline:2px solid var(--lime)}
+#pcReview{overflow-wrap:anywhere}
+#pcReview img{width:44px;vertical-align:middle;margin-right:12px}
+#panelStyles{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin:0 0 12px;padding:8px 14px}
+#panelStyles summary{padding:5px 0;cursor:pointer}
+#looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+#looks button{padding:7px;font-size:12px}
+#looks span{display:flex;gap:3px;height:29px;margin-bottom:6px}
+#looks i{flex:1;border-radius:6px}
+#panelStyles label{display:flex;gap:6px;align-items:center;margin:0}
+#panelStyles input,#panelStyles select{margin:0;width:auto;padding:5px}
+#grid button[data-finish] i img{display:block;margin:auto;height:36px;object-fit:contain}
+</style>
+<dialog id=pcPicker>
+<header><h2>Add a PC app</h2><button id=pcClose>Close</button></header>
+<p id=pcTarget></p>
+<div class=pcBar><input id=pcFind type=search placeholder="Search apps or shortcuts" aria-label="Search apps"><button id=pcRefresh>Refresh</button><button id=pcBrowse>Browse PC…</button></div>
+<div id=pcResults></div>
+<div class=pcBar><input id=pcPath placeholder="Or paste a local .exe or .lnk path" aria-label="Windows app path"><button id=pcUse>Use path</button></div>
+<p id=pcReview role=status></p>
+<div class=pcBar><input id=pcLabel maxlength=24 placeholder="Tile label" aria-label="App label"><button id=pcAssign class=active disabled>Add to tile</button></div>
+<p>Only add apps you trust. This saves a launcher in Workspaces. Phones with workspace permission can run it. Save the dashboard to sync.</p>
+</dialog>
+<script>
+;(()=>{
+const palettes={
+ 'Lagoon':['102336','65e6dd','64baff','aa99ff','fade',19],
+ 'Ember':['321d27','ffc36e','ff8164','ff98bc','stripe',12],
+ 'Arcade':['211934','bd96ff','78eaff','ff90dc','edge',22],
+ 'Paper':['f5f4ef','18637d','5a489f','9b3e57','stripe',10],
+ 'Orchard':['11291f','a8e47e','64dbb4','ffd878','fade',28]
+}
+const inks=['#65e6dd','#b297ff','#ffac7a','#73baff','#f594c4']
+const picker=$('pcPicker'),review=$('pcReview')
+let inventory=[],picked,serial=0,undo
+const hint=(s)=>review.textContent=s
+const initials=name=>name.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()
+const tintFor=name=>inks[Array.from(name).reduce((a,b)=>a+b.codePointAt(0),0)%inks.length]
+const api=(feature,op='list',rest={})=>request({smart:{feature,op,...rest}})
+const reset=()=>{serial++;picked=null;$('pcAssign').disabled=true;$('pcLabel').value='';hint('Select an app to preview its launch target.')}
+async function pick(app){
+ reset();const token=serial
+ $('pcLabel').value=app.name.slice(0,24)
+ hint('Reading icon…')
+ for(const b of $('pcResults').children)b.setAttribute('aria-pressed',String(b.title===app.target))
+ const {image}=await api('icon','list',{target:app.target}).catch(()=>({image:''}))
+ if(token!==serial)return
+ picked={...app,image}
+ hint(app.target)
+ if(image){const img=new Image();img.src=image;review.prepend(img)}
+ $('pcAssign').disabled=false
+}
+function list(){
+ const q=$('pcFind').value.trim().toLowerCase(),box=$('pcResults');box.replaceChildren()
+ for(const app of inventory){
+  if(![app.name,app.target,app.app].join(' ').toLowerCase().includes(q))continue
+  const b=document.createElement('button'),icon=document.createElement('span'),text=document.createElement('b'),desc=document.createElement('small')
+  b.title=app.target;icon.textContent=initials(app.name);icon.style.background='#121926';icon.style.color=tintFor(app.name)
+  text.textContent=app.name;desc.textContent=app.target.startsWith('store:')?'Microsoft Store':/\.lnk$/i.test(app.target)?'Start shortcut':'Application'
+  text.append(desc);b.append(icon,text);b.onclick=()=>pick(app);box.append(b)
+ }
+ if(!box.childElementCount)box.textContent='No matches. Browse your PC or enter a path below.'
+}
+async function refresh(){
+ reset();$('pcResults').textContent='Looking for apps…'
+ try{inventory=(await api('discovery','list',{refresh:true})).apps;list()}
+ catch{$('pcResults').textContent='Discovery unavailable. Try Browse PC.'}
+}
+$('pcAdd').hidden=document.title.includes('Offline')
+$('pcAdd').onclick=()=>{
+ if(!data)return
+ $('pcTarget').textContent=data.design.pages[profile]+' · Tile '+(chosen+1)+' · '+(tile().label||row()[chosen])
+ $('pcPath').value=$('pcFind').value='';picker.showModal();refresh()
+}
+$('pcClose').onclick=()=>picker.close()
+$('pcFind').oninput=list;$('pcRefresh').onclick=refresh
+async function manual(path){
+ reset()
+ try{
+  const a=await api('manual','add',{target:path.trim().replace(/^"|"$/g,'')})
+  inventory=[a,...inventory.filter(v=>v.target!==a.target)];$('pcFind').value=a.name;list();await pick(a)
+ }catch{hint('Choose an existing local Windows executable or shortcut.')}
+}
+$('pcUse').onclick=()=>manual($('pcPath').value)
+$('pcBrowse').onclick=async()=>{
+ $('pcBrowse').disabled=true;reset();hint('Choose an app in the Windows file picker…')
+ try{const {target}=await request({browsePC:true});if(target){$('pcPath').value=target;await manual(target)}else hint('Selection cancelled.')}
+ catch{hint('File picker unavailable. Paste the full path on your Windows PC.')}
+ finally{$('pcBrowse').disabled=false}
+}
+function storeImage(image){
+ if(!image)return ''
+ const assets=data.design.assets
+ const key=Object.keys(assets).find(k=>assets[k]===image)||crypto.randomUUID().replaceAll('-','')
+ assets[key]=image;return key
+}
+$('pcAssign').onclick=async()=>{
+ if(!picked)return
+ const a=picked,t=tile(),name=$('pcLabel').value.trim()||a.name.slice(0,24)
+ $('pcAssign').disabled=true
+ try{
+  const {items}=await api('workspace')
+  const existing=items.find(x=>x.quick&&x.steps.length===1&&x.steps[0].target===a.target&&!x.steps[0].args.length)
+  const value={name,icon:initials(name)||'↗',quick:true,color:'#17263b',volume:-1,page:-1,parallel:false,steps:[{target:a.target,app:a.app||'',args:[],mode:'keep',rect:[0,0,900,680],delay:0,screen:0,audio:-1}]}
+  const key=existing?.id||(await api('workspace','save',{value})).id
+  if(t!==tile()||!picker.open)return
+  Object.assign(t,{kind:'Workspace',label:name,channel:key,icon:value.icon,image:storeImage(a.image),double:'',hold:''})
+  if(!t.finish)Object.assign(t,{color:value.color,tint:tintFor(name),finish:'fade'})
+  delete t.states;prune();select(chosen);changed();picker.close()
+ }catch{hint('Could not save. Check the name and the 64-workspace limit.')}
+ finally{$('pcAssign').disabled=false}
+}
+const paths={
+ Files:'M3 6H10L13 9H29V26H3Z M4 13H28',
+ Notes:'M6 4H26V28H6Z M11 10H21 M11 16H21 M11 22H17',
+ Calculator:'M6 3H26V29H6Z M10 8H22V12H10Z M11 18H12 M16 18H17 M21 18H22 M11 23H12 M16 23H17 M21 23H22',
+ Copy:'M11 11H27V28H11Z M6 21H4V4H20V6',
+ Paste:'M11 6H6V28H26V6H21 M11 4H21V10H11Z M11 16H21 M11 22H18',
+ Screenshot:'M3 11V4H10 M22 4H29V11 M29 21V28H22 M10 28H3V21 M9 10H23V22H9Z',
+ 'Snap left':'M3 5H29V27H3Z M16 5V27 M12 16H7 M10 13L7 16L10 19',
+ 'Snap right':'M3 5H29V27H3Z M16 5V27 M20 16H25 M22 13L25 16L22 19',
+ 'Switch app':'M4 10H27L21 4 M28 22H5L11 28',
+ Save:'M5 4H22L27 9V28H5Z M10 4V12H21V4 M11 28V19H21V28',
+ Find:'M23 14A10 10 0 1 1 3 14A10 10 0 1 1 23 14 M21 21L29 29',
+ Undo:'M12 5L4 13L12 21 M5 13H19Q28 13 28 26'
+}
+function artwork(t,i){
+ const path=paths[row()[i]]
+ if(t.kind!=='Action'||!path||t.image)return
+ const c=document.createElement('canvas');c.width=c.height=128
+ const g=c.getContext('2d');g.scale(4,4);g.lineWidth=2;g.lineJoin=g.lineCap='round';g.strokeStyle=t.tint||data.design.accent;g.stroke(new Path2D(path))
+ t.image=storeImage(c.toDataURL())
+}
+function update(fn){
+ const old=[...$('grid').children].map(el=>el.getBoundingClientRect())
+ undo={page:tiles(),before:structuredClone(tiles()),assets:{...data.design.assets}}
+ fn();prune();select(chosen);changed()
+ if(uxReduce.matches)return
+ Array.from($('grid').children).forEach((el,i)=>{
+  const a=old[i],b=el.getBoundingClientRect()
+  if(!a||!b.width||!b.height)return
+  const dx=a.left-b.left+(a.width-b.width)/2,dy=a.top-b.top+(a.height-b.height)/2
+  if(dx||dy||a.width!==b.width||a.height!==b.height)
+   uxPlay(el,[{translate:dx+'px '+dy+'px',scale:a.width/b.width+' '+a.height/b.height},{translate:'0 0',scale:'1 1'}],240)
+  else uxPlay(el,[{opacity:.76},{opacity:1}],155)
+ })
+
+}
+for(const [name,widths] of Object.entries({
+ 'Grid':[4,4,4,4,4,4,4,4,4],
+ 'Spotlight':[6,3,3,3,6,3,3,3,6],
+ 'Wide top':[6,6,3,3,3,3,4,4,4],
+ 'Tall left':[3,5,4,5,4,3,3,3,3]
+})){
+ const b=document.createElement('button');b.textContent=name
+ b.onclick=()=>update(()=>{
+  let x=0,y=0
+  tiles().forEach((t,i)=>{
+   const w=widths[i]
+   if(x===12){x=name==='Tall left'&&y===0?3:0;y+=4}
+   t.rect=[x,y,w,name==='Tall left'&&i===0?8:4];x+=w
+  })
+ })
+ b.dataset.widths=widths.join(',')
+ $('pcLayouts').append(b)
+}
+for(const [name,[base,a,b,c,finish,radius]] of Object.entries(palettes)){
+ const button=document.createElement('button'),sample=document.createElement('span')
+ for(const color of [a,b,c]){
+  const i=document.createElement('i');i.style.background='linear-gradient(135deg,#'+color+',#'+base+')';sample.append(i)
+ }
+ button.append(sample,name);button.dataset.palette=base
+ button.onclick=()=>update(()=>tiles().forEach((t,i)=>{
+  Object.assign(t,{color:'#'+base,tint:'#'+[a,b,c][(i+Math.floor(i/3))%3],finish,radius})
+ }))
+ $('looks').append(button)
+}
+$('lineIcons').onclick=()=>update(()=>tiles().forEach(artwork))
+$('styleUndo').onclick=()=>{
+ if(!undo||undo.page!==tiles())return
+ tiles().forEach((t,i)=>{const s=undo.before[i];for(const k of ['color','tint','finish','radius','image','rect'])if(k in s)t[k]=s[k];else delete t[k]})
+ Object.assign(data.design.assets,undo.assets);undo=null;prune();select(chosen);changed()
+}
+$('styleCopy').onclick=()=>update(()=>{const {color,radius,tint,finish}=tile();for(const t of tiles())Object.assign(t,{color,radius,tint:tint||data.design.accent,finish:finish||'flat'})})
+for(const k of ['tint','panelFinish'])$(k).oninput=()=>{Object.assign(tile(),{finish:$('panelFinish').value,tint:$('tint').value});changed()}
+})()
+</script>
+
 <!-- productivity -->
 </html>

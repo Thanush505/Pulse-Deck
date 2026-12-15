@@ -96,7 +96,7 @@ final class Board extends ViewGroup {
             if(goal==value)return;
             goal=value;
             if(anim!=null)anim.cancel();
-            if(value<0||level<0||host.eco()){level=value;invalidate();return;}
+            if(value<0||level<0||!host.motion()){level=value;invalidate();return;}
             anim=android.animation.ValueAnimator.ofInt(level,value);anim.setDuration(200);
             anim.addUpdateListener(a->{level=(int)a.getAnimatedValue();invalidate();});anim.start();
         }

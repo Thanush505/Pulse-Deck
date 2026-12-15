@@ -248,3 +248,36 @@ class SmartTransport(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual([x['text'] for x in result],['test card'])
             finally:
                 await runner.cleanup()
+
+
+class PanelTests(unittest.TestCase):
+    def test_layout_round_trip(self):
+        import design
+        b=Backend(':memory:',True)
+        self.addCleanup(b.db.close)
+        d=b.design
+        tile=d['tiles'][0][0]
+        for style in ['fade','flat','edge','stripe']:
+            tile.update(finish=style,tint='#deadbe')
+            design.validate(d)
+        tile.update(tint='red')
+        with self.assertRaises(ValueError):
+            design.validate(d)
+        tile.update(tint='#123456',finish='unknown')
+        with self.assertRaises(ValueError):
+            design.validate(d)
+
+    def test_single_app_privacy(self):
+        b=Backend(':memory:',True)
+        self.addCleanup(b.db.close)
+        value=SmartTests().workspace()
+        value['steps']=value['steps'][:1]
+        value.update(quick=True,page=-1)
+        value['steps'][0].update(target=r'C:\Local\My App.exe',mode='keep')
+        manager=b.launches
+        key=manager.handle(dict(op='save',value=value),True)['id']
+        with patch.object(manager,'launch') as launch:
+            result=manager.handle(dict(op='run',id=key,target='untrusted'),False)
+            self.assertTrue(result['quick'])
+            self.assertNotIn('My App.exe',json.dumps(result))
+            launch.assert_called_once_with(value['steps'][0])

@@ -440,7 +440,7 @@ class Backend(Smart):
         if transport:
             live.update(last=now,route=transport)
         if route=='/ping':
-            return 200,dict(version='2.6',hybrid=self.hybrid,trusted=bool(live['device']))
+            return 200,dict(version='2.6.1',hybrid=self.hybrid,trusted=bool(live['device']))
         if route=='/remember':
             try:
                 return self.devices.register(token,body)
@@ -539,7 +539,7 @@ class Backend(Smart):
                 state['alertIds']=self.alert_ids
                 if any(t['kind']=='Now playing' for row in self.design['tiles'] for t in row):
                     state['playing']=self.playback.read()
-                state.update(countdown=self.timer.state(),version='2.6',hybrid=self.hybrid,agenda=self.planner.items(),localTime=datetime.now().isoformat(timespec='minutes'))
+                state.update(countdown=self.timer.state(),version='2.6.1',hybrid=self.hybrid,agenda=self.planner.items(),localTime=datetime.now().isoformat(timespec='minutes'))
                 metrics=dict(self.monitor.sample(),mic=self.mic.sample())
                 reason='App rule' if profile is not None else 'No match'
                 if profile is None and self.design['triggers']:

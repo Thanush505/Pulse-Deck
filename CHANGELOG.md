@@ -1,5 +1,24 @@
 # Pulse Deck changelog
 
+## v2.6.1 · Panel Designer and in-place Windows updates
+
+- Choose **Add PC app** to search installed apps, browse for an executable or shortcut, or paste its local path. Review the app before saving. Only phones with workspace permission can run these launchers.
+- Try five palettes and four layouts in **Panel designer**. Customize individual tiles with gradients, outlines, accent bars and line icons.
+- Page changes, Stage mode, panels and tile presses have smoother transitions. Studio respects system motion preferences. Android adds **Settings → Reduce motion**.
+- Studio shows save and connection feedback. **Update & restart Windows app** verifies signed application files, keeps the existing launcher and backs up replaced files.
+
+### Upgrade instructions
+
+Save your dashboard and back up the PC database. Choose one Windows method.
+
+1. **Studio shows IN-PLACE UPDATES** — use Check for Updates and confirm the restart.
+2. **Original v2.5.2 or v2.6 installation** — quit Pulse Deck in the system tray. Extract the Repair ZIP and run Repair.cmd. Leave the inner update.zip intact. This requires the default installation folder and contains no EXE.
+3. **New installation or earlier version** — use the Windows installer.
+
+On Android, open the APK and choose Update. Keep your existing app data. The APK uses the same development certificate as v2.6. The Windows installer is unsigned. The signed manifest covers the installer, APK and application update archive.
+
+133 Python tests passed. Browser tests covered layouts, save and reload, Stage preview and reduced motion. Simulated upgrades from 2.5.2 and 2.6 retained the original launcher. Physical Windows and Android installs remain untested.
+
 ## v2.6 · Smart Productivity & Remote Control
 
 - Launch a saved workspace from a dashboard tile. Combine local apps, URLs and files, arrange windows across monitors, set audio levels and switch pages.

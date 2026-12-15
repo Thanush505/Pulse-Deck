@@ -1,13 +1,22 @@
-PULSE DECK 2.6    |    WINDOWS x64 + ANDROID 9 OR NEWER
+PULSE DECK 2.6.1    |    WINDOWS x64 + ANDROID 9 OR NEWER
 
-SMART TOOLS IN 2.6
+UPDATE AND RESTART
 
-Back up your Studio draft and quit Pulse in the Windows tray before upgrading.
-Keep a private copy of %LOCALAPPDATA%\PulseDeck\pulse.sqlite3. Install over
-2.5.2 and choose Update on Android. Keep the existing app data. Use Check
-for Updates on 2.5.2 or install manually on 2.5 and 2.5.1. The Windows
-installer is unsigned. The APK uses the existing development certificate.
-The signed release manifest authenticates both downloads.
+Save your dashboard. Back up %LOCALAPPDATA%\PulseDeck\pulse.sqlite3 after
+quitting Pulse Deck in the Windows tray. Keep your phone's existing app data.
+If Studio shows IN-PLACE UPDATES, use Check for Updates and confirm restart.
+For a standard 2.5.2 or 2.6 install, extract the Repair ZIP, leave update.zip
+intact and run Repair.cmd with Pulse closed. This preserves the launcher.
+For a fresh install or an older version, use PulseDeck-2.6.1-Setup.exe.
+Use only one Windows method. Install PulseDeck-2.6.1.apk on Android.
+The Windows installer is unsigned. Android uses the original development
+certificate. The signed manifest covers the installer, APK and update.zip.
+
+Choose Add PC app on a selected tile, review the app and press Add to tile.
+Use Panel designer to preview palettes, layouts and line icons. Save to PC.
+Grant workspace access only to trusted phones. It allows running every saved
+workspace. Android Settings includes Reduce motion. Studio follows the system
+motion preference. These are optional and do not change the polling rate.
 
 Pair on a private network or use USB tethering or Auto USB + Wi-Fi.
 Request trust on Android, compare IDs and approve in Studio > Devices.
@@ -765,7 +774,7 @@ the other link on a failed status read. If a command fails during a switch, chec
 the PC before tapping again. The app does not retry actions. Without ADB,
 use Wi-Fi or USB tethering. Only enable debugging on a trusted computer.
 
-STUDIO 2.6
+STUDIO 2.6.1
 Export your current dashboard before trying one of five templates.
 Review the draft and use Save to PC. Search the icon library by name
 or category when editing a tile. Symbol appearance depends on device fonts.
@@ -774,7 +783,7 @@ or APK. Keep the original filename. Verification runs locally. It checks
 the signature and package hash. The local verifier does not download
 or install updates. Install verified packages manually.
 Restore Studio-Pro.json to try a light dashboard. Export your current
-layout first. Studio accepts backups from 0.5 through 2.6. New backups
+layout first. Studio accepts backups from 0.5 through 2.6.1. New backups
 include shortcuts and the list of enabled packs. Review imported actions
 before saving. Use Save to PC to publish edits.
 

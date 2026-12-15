@@ -17,6 +17,8 @@ import qrcode
 class Studio:
     def __init__(self, service, addresses, fingerprint):
         self.updates=Updates()
+        self.restart=None
+        self.installing=False
         self.service = service
         self.welcome = service.mode!="Demo"
         self.secret = secrets.token_urlsafe(32)
@@ -66,6 +68,15 @@ class Studio:
             payload = await req.json()
             if not isinstance(payload, dict):
                 raise ValueError()
+            if payload=={'browsePC':True}:
+                if self.service.mode=='Demo' or os.name!='nt':
+                    return web.json_response({'error':'Requires Windows Studio'},status=400)
+                import appicons
+                try:
+                    target=await asyncio.to_thread(appicons.browse)
+                    return web.json_response(dict(target=target),headers={'Cache-Control':'no-store'})
+                except Exception:
+                    return web.json_response({'error':'Use the full path instead'},status=400)
             if set(payload)=={'smart'}:
                 try:
                     value=await self.service.worker_call(self.service.backend.studio_smart,payload['smart'])
@@ -81,8 +92,26 @@ class Studio:
                     result=await self.updates.check(force=True)
                 else:
                     raise ValueError()
-                return web.json_response(result,headers={'Cache-Control':'no-store'})
+                return web.json_response(dict(result,installedApp=self.restart is not None),headers={'Cache-Control':'no-store'})
+            if set(payload)=={'install'}:
+                if self.restart is None or self.installing:
+                    return web.json_response({'error':'Open the installed Windows app to update.'},status=409)
+                self.installing=True
+                try:
+                    import inplace
+                    version=payload['install']
+                    release=self.updates.release
+                    name,raw=await self.updates.download(version,'inplace')
+                    mode='hybrid' if self.service.backend.hybrid else 'usb' if self.service.mode=='Direct USB' else 'wifi'
+                    await asyncio.to_thread(inplace.handoff,raw,release[2][name],version,mode)
+                except Exception:
+                    self.installing=False
+                    return web.json_response({'error':'Could not verify or stage the update. Check your connection, free space and installation folder, then retry.'},status=400)
+                asyncio.get_running_loop().call_later(1,self.restart)
+                return web.json_response({'restarting':True})
             if set(payload)=={'package','version'}:
+                if payload['package']!='android':
+                    raise ValueError()
                 try:
                     name,raw=await self.updates.download(payload['version'],payload['package'])
                 except Exception:
@@ -97,7 +126,7 @@ class Studio:
                 if self.current_pin!=self.service.backend.pin:
                     self.refresh_codes()
                 self.service.changed.set() if payload['devices'].get('op','list')!='list' else None
-                return web.json_response(dict(result,mode=self.service.mode,version='2.6',
+                return web.json_response(dict(result,mode=self.service.mode,version='2.6.1',
                     bridge=self.service.bridge.status if self.service.bridge else 'Off',
                     streams=len(self.service.clients),addresses=self.addresses,
                     fingerprint=self.fingerprint),headers={'Cache-Control':'no-store'})

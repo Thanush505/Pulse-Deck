@@ -41,11 +41,16 @@ final class Smart {
     static AlertDialog box(Main h,String title,LinearLayout content){
         ScrollView scroll=new ScrollView(h);scroll.addView(content);
         content.setPadding(h.dp(14),h.dp(8),h.dp(14),h.dp(12));
-        return new AlertDialog.Builder(h).setTitle(title).setView(scroll).setNegativeButton("Close",null).show();
+        AlertDialog dialog=new AlertDialog.Builder(h).setTitle(title).setView(scroll).setNegativeButton("Close",null).show();
+        h.reveal(scroll,0);
+        return dialog;
     }
     static void work(Main h,String id,String op){
         call(h,r->{
             LinearLayout content=h.box(1);
+            if(r.optBoolean("quick")){
+                Share.note(h,r.optString("status"));return;
+            }
             TextView status=h.text(r.optString("status"),16);content.addView(status);
             AlertDialog d=box(h,"Workspaces",content);
             content.addView(h.button("Cancel run",()->call(h,x->status.setText(x.optString("status")),"feature","workspace","op","cancel")),-1,h.dp(48));

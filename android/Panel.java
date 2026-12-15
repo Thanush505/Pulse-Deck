@@ -41,7 +41,7 @@ final class Panel {
         });
         if(img instanceof AnimatedImageDrawable){
             AnimatedImageDrawable a=(AnimatedImageDrawable)img;
-            running.add(a);a.setRepeatCount(AnimatedImageDrawable.REPEAT_INFINITE);if(!host.eco())a.start();
+            running.add(a);a.setRepeatCount(AnimatedImageDrawable.REPEAT_INFINITE);if(host.motion())a.start();
         }
         return img;
     }
@@ -98,14 +98,28 @@ final class Panel {
             surface.setColors(new int[]{shade|0xea000000,shade|0x99000000});
             surface.setStroke(host.dp(1),0x40ffffff);
         }
-        if(!host.eco()){
+        if(t.has("tint")){
+            int base=Color.parseColor(t.getString("color"));
+            int tint=Color.parseColor(t.getString("tint"));
+            String finish=t.optString("finish");
+            surface.setOrientation(GradientDrawable.Orientation.TL_BR);
+            if("fade".equals(finish)){
+                surface.setColors(new int[]{Color.rgb((Color.red(tint)+2*Color.red(base))/3,(Color.green(tint)+2*Color.green(base))/3,(Color.blue(tint)+2*Color.blue(base))/3),base});
+            }else if("stripe".equals(finish)){
+                surface.setOrientation(GradientDrawable.Orientation.LEFT_RIGHT);
+                if(android.os.Build.VERSION.SDK_INT>=29)surface.setColors(new int[]{tint,tint,base,base},new float[]{0,.032f,.033f,1});
+                else surface.setStroke(host.dp(2),tint);
+            }else if("edge".equals(finish))surface.setStroke(host.dp(2),tint);
+        }
+        if(host.motion()){
             android.animation.StateListAnimator press=new android.animation.StateListAnimator();
             for(int i=0;i<2;i++){
-                float scale=i==0?.94f:1f;
+                float scale=i==0?.965f:1f;
                 android.animation.ObjectAnimator bounce=android.animation.ObjectAnimator.ofPropertyValuesHolder(b,
                     android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X,scale),
                     android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y,scale));
-                bounce.setDuration(i==0?75:155);
+                bounce.setInterpolator(new android.view.animation.DecelerateInterpolator());
+                bounce.setDuration(i==0?70:165);
                 press.addState(i==0?new int[]{android.R.attr.state_pressed}:new int[]{},bounce);
             }
             b.setStateListAnimator(press);
@@ -124,7 +138,7 @@ final class Panel {
                 if(state==null)return;
                 JSONObject job=state.optJSONObject("workspace");
                 String info=kind.equals("Proximity")?state.optString("lock"):job!=null&&job.optBoolean("busy")?job.optString("status"):"";
-                b.setText(title+(info.isEmpty()?"":"\n"+info));
+                b.setText((t.optString("image").isEmpty()?t.optString("icon")+"\n":"")+title+(info.isEmpty()?"":"\n"+info));
             });
             Drawable image=picture(t.optString("image"),false);
             if(image!=null){
@@ -224,7 +238,7 @@ final class Panel {
         Animation effect=null;
         if(t.optString("animation").equals("Glow"))effect=new AlphaAnimation(1,.68f);
         if(t.optString("animation").equals("Float"))effect=new TranslateAnimation(0,0,0,-host.dp(4));
-        if(effect!=null&&!host.eco()){effect.setDuration(1100);effect.setRepeatMode(Animation.REVERSE);effect.setRepeatCount(-1);b.startAnimation(effect);}
+        if(effect!=null&&host.motion()){effect.setDuration(1100);effect.setRepeatMode(Animation.REVERSE);effect.setRepeatCount(-1);b.startAnimation(effect);}
         return b;
     }
 }

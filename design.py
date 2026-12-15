@@ -112,7 +112,9 @@ def validate(style):
                 if not isinstance(value,str) or not value:
                     raise ValueError()
                 refs.add(value)
-            if (set(t)-{'states'} != {'radius','double','hold','rect','channel','icon','size','color','kind','target','animation','image','label'}
+            if t.get('finish','flat') not in ('flat','fade','edge','stripe') or not re.fullmatch('#[a-fA-F0-9]{6}',t.get('tint','#ffffff')):
+                raise ValueError()
+            if (set(t)-{'states','finish','tint'} != {'radius','double','hold','rect','channel','icon','size','color','kind','target','animation','image','label'}
                     or t['kind'] not in ('Workspace','Clipboard','Touchpad','Keyboard','Proximity','Action','Displays','Mic level','Now playing','Alerts','Radial','Folder','CPU','RAM','GPU','Disk','Network','Overdue','Clock','Countdown','Master dial','Fader','Volume','Tasks','Calendar','Pomodoro','App audio','Battery')
                     or t['animation'] not in ('None','Glow','Float')
                     or type(t['target']) is not int or not 0<=t['target']<len(pages)

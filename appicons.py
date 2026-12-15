@@ -40,3 +40,20 @@ def extract(target,demo):
     if path.suffix.lower()=='.exe' and path.is_absolute() and not path.drive.startswith('\\'):
         return launcher.shell_icon(path)
     return ''
+
+
+def browse():
+    """Windows picker on the Studio PC, never on the controller."""
+    script = """
+Add-Type -AssemblyName System.Windows.Forms
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$dialog = New-Object System.Windows.Forms.OpenFileDialog
+$dialog.Title = 'Choose an app for Pulse Deck'
+$dialog.Filter = 'Windows applications and shortcuts (*.exe, *.lnk)|*.exe;*.lnk'
+$dialog.DereferenceLinks = $false
+if ($dialog.ShowDialog() -eq 'OK') { [Console]::Write($dialog.FileName) }
+$dialog.Dispose()
+"""
+    result=subprocess.check_output([str(Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'),
+        '-NoProfile','-STA','-Command',script],timeout=180,creationflags=subprocess.CREATE_NO_WINDOW)
+    return result.decode('utf-8-sig').strip()

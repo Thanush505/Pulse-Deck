@@ -28,6 +28,32 @@ public class Main extends Activity {
     boolean kiosk,stage,previousKiosk;
     LinearLayout stageBar;
     TextView stageName;
+    boolean motion(){
+        return !eco() && android.animation.ValueAnimator.areAnimatorsEnabled()
+            && !Identity.prefs(this).getBoolean("reduceMotion",false);
+    }
+    void reveal(View view,int direction){
+        view.animate().cancel();
+        view.setAlpha(1f);view.setTranslationX(0);view.setTranslationY(0);
+        if(!motion())return;
+        view.setTranslationX(direction*dp(16));
+        if(direction==0)view.setTranslationY(dp(7));
+        view.setAlpha(.68f);
+        view.animate().translationX(0).translationY(0).alpha(1f)
+            .setInterpolator(new android.view.animation.PathInterpolator(.2f,.75f,.25f,1f))
+            .setDuration(195).start();
+    }
+    void connectionBadge(boolean retry){
+        boolean light=state!=null&&state.optJSONObject("design")!=null&&"Light".equals(state.optJSONObject("design").optString("theme"));
+        int tint=retry?(light?0xffa34308:0xffffbf79):(light?0xff086956:lime);
+        GradientDrawable dot=new GradientDrawable();
+        dot.setShape(GradientDrawable.OVAL);dot.setColor(tint);
+        dot.setBounds(0,0,dp(7),dp(7));
+        status.setCompoundDrawablesRelative(dot,null,null,null);
+        status.setCompoundDrawablePadding(dp(5));
+        status.setTextColor(tint);
+        status.setContentDescription((retry?"Reconnecting. ":"Connected. ")+status.getText());
+    }
     void stageMode(boolean on){
         if(on==stage)return;
         if(on)previousKiosk=kiosk;
@@ -40,6 +66,7 @@ public class Main extends Activity {
         }
         root.setPadding(dp(on?6:12),dp(on?2:16),dp(on?6:12),dp(on?2:16));
         grid.requestLayout();
+        reveal(grid,0);
         ((ScrollView)root.getParent()).scrollTo(0,0);
         refresh();
     }
@@ -271,7 +298,7 @@ public class Main extends Activity {
                         dashboard.images=media.optJSONObject("assets");
                     }
                     samples++;totalMs+=ms;peakMs=Math.max(peakMs,ms);
-                    if(state==null&&!"2.6".equals(response.optString("version")))
+                    if(state==null&&!"2.6.1".equals(response.optString("version")))
                         Toast.makeText(this,"PC and Android versions differ. Update both to the same release.",Toast.LENGTH_LONG).show();
                     state=response;dashboard.sample(response);refresh();
                     if(response.has("notice"))Toast.makeText(this,response.optString("notice"),Toast.LENGTH_LONG).show();
@@ -290,6 +317,7 @@ public class Main extends Activity {
                     errors++;retries++;
                     retryAt=SystemClock.elapsedRealtime()+DeckMath.delay(retries);
                     status.setText("Tap to retry · "+current.route());
+                    connectionBadge(true);
                     stageName.setText("Reconnecting · "+retries);
                     if(!action.equals("state"))Toast.makeText(this,"Connection lost · check PC before retrying",Toast.LENGTH_LONG).show();
                     if(visible){ui.removeCallbacks(poll);ui.postDelayed(poll,DeckMath.delay(retries));}
@@ -351,8 +379,11 @@ public class Main extends Activity {
                 slider.setContentDescription("Master volume");
                 slider.setProgressTintList(android.content.res.ColorStateList.valueOf(accent));
                 slider.setThumbTintList(android.content.res.ColorStateList.valueOf(accent));
-                if(!eco()){grid.setAlpha(.55f);grid.animate().alpha(1f).setDuration(160).start();}
-                else{grid.animate().cancel();grid.setAlpha(1f);}
+                if(shown!=profile){
+                    int direction=shown<0?0:Integer.compare(profile,shown);
+                    reveal(grid,direction);
+                    reveal(stage?stageName:headline,direction);
+                }
                 for(int i=0;i<items.length();i++){
                     JSONObject t=styles.getJSONObject(i);
                     int before=dashboard.meters.size();
@@ -368,12 +399,13 @@ public class Main extends Activity {
                 }
                 shown=profile;revision=state.getInt("revision");
             }
+            connectionBadge(false);
             for(Runnable update:dashboard.meters){
                 try{update.run();}
                 catch(RuntimeException error){android.util.Log.w("PulseDeck","Widget reading unavailable",error);}
             }
             if(!tracking){
-                int level=state.optInt("volume",0);slider.setProgress(level,!eco());dial.move(level);
+                int level=state.optInt("volume",0);slider.setProgress(level,motion());dial.move(level);
                 volume.setText(state.isNull("volume")?"—":state.optBoolean("muted")?"Muted":level+"%");
             }
             JSONObject m=state.getJSONObject("metrics");
@@ -449,7 +481,7 @@ public class Main extends Activity {
         void move(int n){
             if(goal==n)return;
             stop();goal=n;
-            if(eco()||level==n){level=n;invalidate();return;}
+            if(!motion()||level==n){level=n;invalidate();return;}
             anim=android.animation.ValueAnimator.ofInt(level,n);anim.setDuration(200);
             anim.addUpdateListener(a->{level=(int)a.getAnimatedValue();invalidate();});anim.start();
         }
@@ -516,7 +548,7 @@ public class Main extends Activity {
         if(link!=null&&!busy&&!tracking){powerMode();Main.this.run("state");}
         ui.postDelayed(this,retries>0?Math.max(600,retryAt-SystemClock.elapsedRealtime()):link==null||eco()?5000:1800);
     }}};
-    protected void onResume(){super.onResume();visible=true;updates.start();if(retries>0)retryAt=0;ui.removeCallbacks(poll);for(android.graphics.drawable.AnimatedImageDrawable a:dashboard.running)if(!eco())a.start();if(discovery!=null&&!discovery.active)discovery.begin();ui.post(poll);}
+    protected void onResume(){super.onResume();visible=true;updates.start();if(retries>0)retryAt=0;ui.removeCallbacks(poll);for(android.graphics.drawable.AnimatedImageDrawable a:dashboard.running)if(motion())a.start();if(discovery!=null&&!discovery.active)discovery.begin();ui.post(poll);}
     protected void onPause(){updates.pause();visible=false;for(android.graphics.drawable.AnimatedImageDrawable a:dashboard.running)a.stop();if(discovery!=null)discovery.stop();ui.removeCallbacks(poll);if(camera!=null)home("Scan again when ready.");super.onPause();}
     protected void onDestroy(){updates.close();sounds.release();stopSearch();dashboard.clear();stopCamera();link=null;worker.shutdown();super.onDestroy();}
 }

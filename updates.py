@@ -116,13 +116,16 @@ class Updates:
             url=f'https://raw.githubusercontent.com/{REPO}/refs/heads/downloads/v{version}/'
         files=verify(await fetch(url+base+'-release.json',32000),version)
         self.release=(version,url,files)
+        metadata['inplace']=base+'-Windows.zip' in files
         return dict(metadata,version=version,message='Verified release '+version+' is available for Windows and Android.')
 
     async def download(self,version,target):
         if self.downloading or not self.release or version!=self.release[0]:
             raise ValueError()
         _,url,files=self.release
-        name='PulseDeck-'+version+{'windows':'-Setup.exe','android':'.apk'}[target]
+        name='PulseDeck-'+version+{'windows':'-Setup.exe','android':'.apk','inplace':'-Windows.zip'}[target]
+        if name not in files:
+            raise ValueError('No signed application update for this version.')
         self.downloading=True
         try:
             self.report(0,0)

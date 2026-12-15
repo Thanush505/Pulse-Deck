@@ -1,4 +1,4 @@
-"""Pulse 2.6. All PC actions and database work run in order on one thread."""
+"""Pulse 2.6.1. All PC actions and database work run in order on one thread."""
 import argparse
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
@@ -215,6 +215,13 @@ async def main(args):
         elif not args.tray:
             studio.open()
         quit_event = asyncio.Event()
+        if not args.demo:
+            import inplace
+            try:
+                inplace.installed()
+                studio.restart=quit_event.set
+            except (ValueError,KeyError):
+                pass
         loop = asyncio.get_running_loop()
         if not args.demo:
             async def quick(action):

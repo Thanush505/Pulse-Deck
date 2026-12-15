@@ -5,7 +5,7 @@ import math
 import re
 from pathlib import Path
 
-VERSION='2.6'
+VERSION='2.6.1'
 PUBLIC='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkdAKKnDXpagaXsrjQ0j+5L6fD4GBYG58aBjhpg6sKHJ6Zo+xN8FUHoCSRSVYnS4uiIojR+YUJjRU8UWhbz1ILw=='
 
 

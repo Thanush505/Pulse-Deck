@@ -24,3 +24,25 @@ The manifest signature is ECDSA P-256 with SHA-256 in raw 64-byte format. It aut
 Keep secure backups of the original APK keystore, its password, and the independent manifest signing key. They are excluded from the source and release files. Changing the release key requires a manual trust migration. For a fork, configure your repository and replace the public key in desk.py, studio.html and android/ReleaseCheck.java before distributing the first build.
 
 Automatic checks run on launch and roughly every six hours while Windows is running or Android is in the foreground. A network or verification failure does not stop local controls. If a check fails, retry from the update screen. No background service or unrestricted Android installation permission is required.
+
+## Windows in-place updates
+
+The repaired Windows Studio uses a signed application archive. Build the Windows
+bundle first. Add `--bundle /path/to/bundle` to the sign_release.py command
+and publish the generated `PulseDeck-<version>-Windows.zip` alongside the signed
+manifest, installer and APK at the same location. If attaching GitHub release
+assets, attach all four. A missing in-place package disables the Windows button.
+The Windows app never falls back to downloading a setup program in the browser.
+
+This package updates the app files behind the existing PulseDeck.exe launcher.
+It requires the existing compatible embedded Python 3.12 runtime. Test changes
+to dependencies, native libraries and the launcher separately. The archive
+includes the Bluetooth bindings added in 2.6. Review the packaging list when
+adding dependencies. Use the full installer if changing the runtime or launcher.
+
+Save all drafts and close other editors before installing. The PC verifies the
+manifest and ZIP, then the helper waits for Pulse Deck to exit. It backs up
+replaced files in a PulseBackup- folder beside the installation, restores them
+on write failure and reopens Pulse Deck in the same connection mode. Dashboard
+and pairing data live separately. Backups can be removed after checking the app.
+A failed restart can be recovered by reopening Pulse Deck from the Start menu.

@@ -91,9 +91,9 @@ class Smart:
         if feature=='manual':
             from pathlib import Path
             path=Path(r['target'])
-            if not path.is_absolute() or path.drive.startswith(chr(92)) or path.suffix.lower()!='.exe' or len(path.name)>100 or not path.is_file():
+            if not path.is_absolute() or path.drive.startswith(chr(92)) or path.suffix.lower() not in ('.exe','.lnk') or len(path.name)>100 or not path.is_file():
                 raise ValueError()
-            entry=dict(name=path.stem,target=str(path),app=path.name)
+            entry=dict(name=path.stem,target=str(path),app=path.name if path.suffix.lower()=='.exe' else '')
             saved=self.smart_setting('manual',[])
             self.smart_save('manual',([entry]+[a for a in saved if a!=entry])[:100])
             self.discovery=None

@@ -89,3 +89,72 @@ class UpdateTests(unittest.IsolatedAsyncioTestCase):
         from cryptography.exceptions import InvalidSignature
         with self.assertRaises(InvalidSignature):
             updates.verify(json.dumps(dict(doc,payload=payload+' ')),'99.10',public)
+
+
+class InPlaceTests(unittest.IsolatedAsyncioTestCase):
+    def test_rollback(self):
+        from pathlib import Path
+        import tempfile, os, inplace
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/'desk.py').write_bytes(b'old')
+            (root/'pulse.sqlite3').write_bytes(b'private')
+            replace=os.replace
+            def locked(a,b):
+                if b.name=='locked.py':
+                    raise PermissionError()
+                replace(a,b)
+            with patch('inplace.os.replace',locked),self.assertRaises(PermissionError):
+                inplace.apply(root,{'desk.py':b'new','new.py':b'added','locked.py':b''},root/'backup')
+            self.assertEqual((root/'desk.py').read_bytes(),b'old')
+            self.assertFalse((root/'new.py').exists())
+            self.assertEqual((root/'pulse.sqlite3').read_bytes(),b'private')
+
+    def test_paths_and_digest(self):
+        import inplace, zipfile, io
+        for name in ['../bad','C:/bad','runtime/python.exe','plugins/../../other','con.txt','/abs','desk.PY',None]:
+            buf=io.BytesIO()
+            with zipfile.ZipFile(buf,'w') as archive:
+                for n in ['desk.py','studio.html','studio.py','deck.py','updates.py','inplace.py']:
+                    archive.writestr(n,'')
+                if name:
+                    archive.writestr(name,'')
+            raw=buf.getvalue()
+            digest=hashlib.sha256(raw).hexdigest()
+            with self.assertRaises(ValueError):
+                inplace.check(raw+b'!',digest)
+            if name:
+                with self.assertRaises(ValueError):
+                    inplace.check(raw,digest)
+            else:
+                self.assertEqual(len(inplace.check(raw,digest)),6)
+
+    async def test_install_protocol(self):
+        import studio
+        from unittest.mock import Mock, AsyncMock
+        from types import SimpleNamespace
+        server=object.__new__(studio.Studio)
+        server.origin='http://localhost'
+        server.secret='secret'
+        server.installing=False
+        server.restart=Mock()
+        server.service=SimpleNamespace(backend=SimpleNamespace(hybrid=True),mode='Auto USB + Wi-Fi')
+        name='PulseDeck-99.10-Windows.zip'
+        server.updates=updates.Updates()
+        raw=b'zip bytes'
+        digest=hashlib.sha256(raw).hexdigest()
+        server.updates.release=('99.10','https://github.com/',{name:digest})
+        req=SimpleNamespace(headers={'Origin':server.origin,'Authorization':server.secret},
+                            host='localhost',json=AsyncMock(return_value={'install':'99.10'}))
+        with patch('updates.fetch',new=AsyncMock(return_value=raw)),patch('inplace.handoff') as handoff:
+            response=await server.edit(req)
+            self.assertEqual(response.status,200)
+            self.assertEqual(json.loads(response.body),{'restarting':True})
+            self.assertNotIn('Content-Disposition',response.headers)
+            self.assertEqual((await server.edit(req)).status,409)
+            handoff.assert_called_once_with(raw,digest,'99.10','hybrid')
+            server.installing=False
+            server.updates.release[2][name]='0'*64
+            self.assertEqual((await server.edit(req)).status,400)
+            self.assertFalse(server.installing)
+            self.assertEqual(handoff.call_count,1)

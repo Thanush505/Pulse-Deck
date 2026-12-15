@@ -2,13 +2,34 @@
 
 Turn an Android phone or tablet into a customizable control panel for a Windows PC. Build a dashboard in Studio, pair the phone, then use touch controls to run shortcuts, adjust app volume, or switch virtual desktops.
 
-**v2.6 · Smart Productivity & Remote Control** · Windows x64 · Android 9+ · Wi-Fi and USB
+**Windows x64 · Android 9+ · Wi-Fi and USB**
 
-[Windows installer](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6/PulseDeck-2.6-Setup.exe) · [Android APK](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6/PulseDeck-2.6.apk) · [Complete kit](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6/PulseDeck-2.6-Kit.zip) · [Source ZIP](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6/PulseDeck-2.6-Source.zip) · [Release notes](https://github.com/Thanush505/Pulse-Deck/releases/tag/v2.6) · [Changelog](CHANGELOG.md)
+[Windows repair ZIP (no EXE)](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6.1/PulseDeck-2.6.1-Repair.zip) · [Windows installer](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6.1/PulseDeck-2.6.1-Setup.exe) · [Android APK](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6.1/PulseDeck-2.6.1.apk) · [Complete kit](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6.1/PulseDeck-2.6.1-Kit.zip)
 
-[Guide](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6/PulseDeck-2.6-Guide.txt) · [Offline editor](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6/PulseDeck-2.6-Offline.html) · [Command Desk dashboard](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6/PulseDeck-2.6-Workspace.json) · [Signed manifest](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6/PulseDeck-2.6-release.json) · [SHA-256 checksums](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6/SHA256SUMS.txt)
+[Source ZIP](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6.1/PulseDeck-2.6.1-Source.zip) · [Guide](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6.1/PulseDeck-2.6.1-Guide.txt) · [Offline editor](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6.1/PulseDeck-2.6.1-Offline.html) · [Command Desk](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6.1/PulseDeck-2.6.1-Workspace.json) · [Signed manifest](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6.1/PulseDeck-2.6.1-release.json) · [SHA-256 checksums](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6.1/SHA256SUMS.txt) · [Release notes](https://github.com/Thanush505/Pulse-Deck/releases/tag/v2.6.1) · [Changelog](CHANGELOG.md)
 
-**Already on v2.5.2?** Choose **Check for Updates** on both devices. On 2.5 or 2.5.1, install manually. Export your dashboard, quit Pulse from the Windows tray and back up `%LOCALAPPDATA%\PulseDeck\pulse.sqlite3`. Run Setup over your existing installation. On Android, open the APK and choose Update. Keep your app data. The Windows installer is unsigned and Android uses the existing development certificate.
+## v2.6.1 · Panel Designer and in-place Windows updates
+
+- Choose **Add PC app** to search installed apps, browse for an executable or shortcut, or paste its local path. Review the app before saving. Only phones with workspace permission can run these launchers.
+- Try five palettes and four layouts in **Panel designer**. Customize individual tiles with gradients, outlines, accent bars and line icons.
+- Page changes, Stage mode, panels and tile presses have smoother transitions. Studio respects system motion preferences. Android adds **Settings → Reduce motion**.
+- Studio shows save and connection feedback. **Update & restart Windows app** verifies signed application files, keeps the existing launcher and backs up replaced files.
+
+### Upgrade instructions
+
+Save your dashboard and back up the PC database. Choose one Windows method.
+
+1. **Studio shows IN-PLACE UPDATES** — use Check for Updates and confirm the restart.
+2. **Original v2.5.2 or v2.6 installation** — quit Pulse Deck in the system tray. Extract the Repair ZIP and run Repair.cmd. Leave the inner update.zip intact. This requires the default installation folder and contains no EXE.
+3. **New installation or earlier version** — use the Windows installer.
+
+On Android, open the APK and choose Update. Keep your existing app data. The APK uses the same development certificate as v2.6. The Windows installer is unsigned. The signed manifest covers the installer, APK and application update archive.
+
+133 Python tests passed. Browser tests covered layouts, save and reload, Stage preview and reduced motion. Simulated upgrades from 2.5.2 and 2.6 retained the original launcher. Physical Windows and Android installs remain untested.
+
+![Panel Designer controls](docs/designer261.png)
+
+![Lagoon dashboard with the Tall left layout](docs/dashboard261.png)
 
 ## Getting started with Smart tools
 

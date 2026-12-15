@@ -113,7 +113,8 @@ class Workspaces:
         items=self.items()
         if not local:
             items=[{k:i[k] for k in ('id','name','color','icon','snapshot')} for i in items]
-        return dict(self.progress(),items=items,id=key)
+        quick=bool(op=='run' and item and item.get('quick') is True and len(item['steps'])==1)
+        return dict(self.progress(),items=items,id=key,quick=quick)
 
     def progress(self):
         return dict(status=self.status,busy=bool(self.job),current=self.job['id'] if self.job else '')

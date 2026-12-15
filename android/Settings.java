@@ -35,7 +35,7 @@ final class Settings {
         LinearLayout box=h.box(1);ScrollView view=new ScrollView(h);view.addView(box);
         String version=h.state==null?"…":h.state.optString("version","older");
         box.addView(h.text(link.route()+" · "+link.latency+" ms · "+(link.secure()?"TLS pinned":"Local bridge")+
-            "\n"+(h.automatic&&h.state!=null?"Auto · "+h.state.optString("autoReason","")+"\n":"")+link.active+"\nAndroid 2.6 · PC "+version+"\nRetries "+h.retries+
+            "\n"+(h.automatic&&h.state!=null?"Auto · "+h.state.optString("autoReason","")+"\n":"")+link.active+"\nAndroid 2.6.1 · PC "+version+"\nRetries "+h.retries+
             "\nDashboard · "+h.samples+" responses · "+h.errors+" retries"+
             (h.samples>0?"\nMean "+h.totalMs/h.samples+" ms · Peak "+h.peakMs+" ms":""),14));
         LinearLayout tools=h.box(0);box.addView(tools,-1,-2);
@@ -70,6 +70,13 @@ final class Settings {
         eco.setChecked(Identity.prefs(h).getBoolean("eco",false));
         eco.setOnCheckedChangeListener((v,on)->{Identity.prefs(h).edit().putBoolean("eco",on).apply();h.shown=-1;h.refresh();});
         box.addView(eco);
+        CheckBox reduced=new CheckBox(h);reduced.setText("Reduce motion");
+        reduced.setChecked(Identity.prefs(h).getBoolean("reduceMotion",false));
+        reduced.setOnCheckedChangeListener((v,on)->{
+            Identity.prefs(h).edit().putBoolean("reduceMotion",on).apply();
+            h.shown=-1;h.refresh();
+        });
+        box.addView(reduced);
         CheckBox fullscreen=new CheckBox(h);fullscreen.setText("Full screen · keep awake until exit");
         fullscreen.setChecked(h.kiosk);
         fullscreen.setOnCheckedChangeListener((v,on)->Console.screen(h,on));box.addView(fullscreen);
@@ -113,6 +120,6 @@ final class Settings {
         if(!link.device.isEmpty())box.addView(h.text("Device ID · "+link.device.substring(0,16),14));
         box.addView(h.button("Switch PC",()->{dialog.dismiss();Computers.show(h);}),-1,h.dp(52));
         box.addView(h.button("Disconnect",()->{dialog.dismiss();h.disconnect();}),-1,h.dp(52));
-        dialog.show();
+        dialog.show();h.reveal(view,0);
     }
 }

@@ -8,7 +8,7 @@ public class GitHubReleaseTest {
     public static void main(String[] args)throws Exception{
         String v=ReleaseCheck.VERSION,base="PulseDeck-"+v;
         if(args.length==0){
-            GitHubRelease.Result r=GitHubRelease.latest("2.5.2",GitHubRelease::get);
+            GitHubRelease.Result r=GitHubRelease.latest("2.6",GitHubRelease::get);
             System.out.println("GitHub returned "+r.version);
             assert !r.url.isEmpty();
             assert ReleaseCheck.matches(GitHubRelease.get(r.url,32000000),r.hash);
@@ -29,7 +29,7 @@ public class GitHubReleaseTest {
                 assert url.equals(prefix+base+"-release.json");
                 return Files.readAllBytes(dir.resolve(base+"-release.json"));
             };
-            for(String old:new String[]{"2.5","2.5.1","2.5.2"}){
+            for(String old:new String[]{"2.5","2.5.1","2.5.2","2.6"}){
                 GitHubRelease.Result r=GitHubRelease.latest(old,read);
                 assert r.url.equals(prefix+base+".apk")&&r.notes.equals("Notes");
                 byte[] apk=Files.readAllBytes(dir.resolve(base+".apk"));
