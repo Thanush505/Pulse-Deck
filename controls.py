@@ -68,7 +68,7 @@ class Controls:
         pressed = []
         try:
             for key in sequence:
-                flags = int(key in (37, 38, 39, 40, 91, 179))
+                flags = int(key in (33,34,35,36,37,38,39,40,45,46,91,111,173,174,175,176,177,178,179))
                 event(key, 0, flags, 0)
                 pressed.append((key, flags))
         finally:

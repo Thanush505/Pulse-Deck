@@ -28,3 +28,10 @@ With Python dependencies installed, run python make_offline.py PulseDeck-Offline
 
 For automatic update discovery, follow UPDATES.md. Keep the same P-256
 release key and Android signing certificate for all subsequent builds.
+
+For 2.6 include the WinRT Bluetooth and Bluetooth Advertisement wheels in
+requirements.txt. Build in a clean staging folder. Run tests/GestureMathTest
+with android/GestureMath.java and Java assertions enabled. The demo uses a
+temporary clipboard key and simulated windows, audio, input and lock calls.
+Use a disposable Windows test profile and paired Android hardware to verify
+native behavior before deployment.

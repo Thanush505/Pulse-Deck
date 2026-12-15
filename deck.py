@@ -1,4 +1,4 @@
-"""Pulse 2.5.2. All PC actions and database work run in order on one thread."""
+"""Pulse 2.6. All PC actions and database work run in order on one thread."""
 import argparse
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
@@ -40,14 +40,30 @@ class Service:
         self.app.on_shutdown.append(self.shutdown)
 
     async def lifecycle(self, app):
+        smart=asyncio.create_task(self.smart_loop())
         scheduler=asyncio.create_task(self.schedule_loop())
         task = asyncio.create_task(self.push())
         yield
         task.cancel()
         scheduler.cancel()
-        await asyncio.gather(task,scheduler, return_exceptions=True)
+        smart.cancel()
+        await asyncio.gather(task,scheduler,smart, return_exceptions=True)
+        await self.worker_call(self.backend.smart_stop)
+        if self.backend.guard.watcher:
+            try:
+                await self.worker_call(self.backend.guard.watcher.stop)
+            except Exception:
+                pass
         self.worker.submit(self.backend.db.close).result()
         self.worker.shutdown()
+
+    async def smart_loop(self):
+        while True:
+            try:
+                await self.worker_call(self.backend.smart_tick)
+            except Exception:
+                print('Productivity monitor paused for one cycle')
+            await asyncio.sleep(.12)
 
     async def schedule_loop(self):
         while True:
@@ -76,6 +92,10 @@ class Service:
     async def post(self, req):
         if not same_origin(req) or req.headers.get('X-Deck') != '1':
             raise web.HTTPForbidden()
+        if req.path=='/smart':
+            if not req.secure:
+                raise web.HTTPForbidden()
+            req=req.clone(client_max_size=400000)
         if req.path=='/upload':
             if not req.secure or not await self.worker_call(self.backend.inbox.ready,self.backend.devices.online,req.headers.get('Authorization','')):
                 raise web.HTTPForbidden()
@@ -205,6 +225,7 @@ async def main(args):
                 return f'{service.mode}   ·   {len(service.backend.sessions)} open sessions\nUSB bridge   ·   {bridge}'
             icon = tray(details,studio.open,lambda: loop.call_soon_threadsafe(quit_event.set),
                         lambda action: asyncio.run_coroutine_threadsafe(quick(action),loop),status)
+            service.backend.guard.notify=icon.notify
             updater=asyncio.create_task(studio.updates.monitor(icon))
         await quit_event.wait()
     finally:

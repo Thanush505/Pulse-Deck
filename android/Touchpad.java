@@ -18,6 +18,10 @@ final class Touchpad extends View {
         setContentDescription("Slide to move, tap to click");
     }
     static void open(Main h){
+        if(h.link!=null&&h.link.secure()&&!h.link.device.isEmpty())InputDeck.open(h,6);
+        else legacy(h);
+    }
+    static void legacy(Main h){
         if(h.state==null||!h.state.optBoolean("pointer")){
             Toast.makeText(h,"Enable touchpad in Studio under PC tools",Toast.LENGTH_LONG).show();return;
         }

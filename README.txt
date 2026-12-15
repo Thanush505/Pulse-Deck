@@ -1,15 +1,78 @@
-PULSE DECK 2.5.2    |    WINDOWS x64 + ANDROID 9 OR NEWER
+PULSE DECK 2.6    |    WINDOWS x64 + ANDROID 9 OR NEWER
 
-NEW IN 2.5.2
+SMART TOOLS IN 2.6
 
-For this upgrade, manually install both packages over 2.5 or 2.5.1.
-Export any draft first and quit Pulse from the tray. Keep Android app data.
-Starting in 2.5.2, Check for Updates accepts stable GitHub releases with
-attached files or a matching downloads branch on raw.githubusercontent.com.
-Use Update Now to download a package verified against its signed manifest.
-Open the saved file to approve installation. Windows has no Authenticode
-signature and the APK uses the same development certificate as 2.5.1.
-Android isolates media widget failures from the active connection.
+Back up your Studio draft and quit Pulse in the Windows tray before upgrading.
+Keep a private copy of %LOCALAPPDATA%\PulseDeck\pulse.sqlite3. Install over
+2.5.2 and choose Update on Android. Keep the existing app data. Use Check
+for Updates on 2.5.2 or install manually on 2.5 and 2.5.1. The Windows
+installer is unsigned. The APK uses the existing development certificate.
+The signed release manifest authenticates both downloads.
+
+Pair on a private network or use USB tethering or Auto USB + Wi-Fi.
+Request trust on Android, compare IDs and approve in Studio > Devices.
+In Smart tools > Permissions allow only the controls this phone needs.
+New access starts off. Direct USB lacks the required HTTPS connection.
+Use the tray or Studio emergency stop to suspend remote input and automation.
+Resume in Permissions. Revoke individual permissions there or remove trust
+under Devices. Review classic touchpad and text grants separately.
+
+Workspaces
+Choose a template, then edit its launch targets and arguments on the PC.
+Use full local paths, HTTP(S) links or an app from the list. Arguments are
+a JSON array of strings for an executable. Save only trusted commands.
+A permitted phone may launch any saved workspace. Set the process name for
+URL or folder placement and audio, such as chrome.exe or explorer.exe.
+Use -1 to leave audio unchanged. Launch together skips delays. Capture
+windows saves current positions. Restore matches open windows by process
+and order. Apps that create multiple windows or elevated windows may resist
+placement. Cancellation stops pending steps and leaves opened apps running.
+Use Assign tile then Save to PC. Workspace definitions stay on this PC.
+
+Clipboard
+Opt in under Smart tools > Clipboard. Exclude sensitive process names and
+apply privacy settings. Pause by clearing Capture new copies and applying.
+Filters cannot recognize every secret, browser password field or image.
+Stored history uses Windows DPAPI for the current user. Pins survive expiry.
+Share only the entries you intend to show all clipboard-approved phones.
+Android reads the phone clipboard on request in the foreground. It can send
+text or a small image and see up to ten shared entries. Images are resized
+to 240 pixels on the long edge. Windows can retain HTML alongside text.
+Transfers use plain text or PNG. Paste into a focused PC app uses Ctrl+V
+and requires keyboard permission. Never use remote input for credentials.
+
+Touchpad and keyboard
+Open Pad or Keyboard on the Android toolbar or use Settings > Smart tools.
+Tap once or twice, tap two fingers for right click or slide two fingers
+to scroll. Toggle Drag and slide to move a selection, then lift to drop.
+Options adjusts speed and gestures. A missed drag heartbeat releases the
+button after about two seconds of PC worker time. Modifiers stay selected
+on the phone until toggled or the layout is changed. Each key sends a
+complete chord. For custom keys use spaces between shortcuts, e.g. Ctrl+C
+Alt+Tab Win+E. Insert text uses Unicode in the focused Windows application.
+Secure desktops, login prompts and elevated apps may reject input.
+
+Proximity Lock
+Grant lock permission, choose the trusted phone and set signal, grace and
+countdown. Start the Android connection monitor. For BLE enable Bluetooth,
+start the beacon, approve requested permissions and tap Start again.
+Keep the foreground service running. BLE needs a supported advertiser
+and Windows scanner. Signal strength is approximate and can be spoofed.
+Network mode waits for missed contact before the grace and countdown.
+A sleeping phone, radio interference or a network change can cause a lock.
+Allow extra switching time. Pause before stopping the beacon or changing
+networks. Cancel via the tray or Proximity Lock to pause for five minutes.
+Monitoring must first observe the trusted phone. Windows handles sign-in.
+Pulse never unlocks the PC. Test with a generous delay before relying on it.
+
+Pulse Icon Studio
+Select a tile and open Pulse Icon Studio. Choose a local app or category,
+adjust the palette, badge and size and select a state. Apply and save.
+Generated designs use initials where original artwork is unavailable.
+Use an imported animated GIF for animation. Export custom collections as
+JSON. Dashboard exports include assigned images and states, not clipboard
+history, permissions, launch paths or unassigned collections. Use the same
+PC database to retain these features. Keep backups private.
 
 DASHBOARD SYNC IN 2.5.1
 
@@ -31,7 +94,7 @@ a direct cable connection. Your saved dashboard format is unchanged.
 
 Upgrade both devices together. Export your dashboard and quit Pulse
 from the Windows tray. Back up %LOCALAPPDATA%\PulseDeck\pulse.sqlite3.
-Install over 2.4, 2.5 or 2.5.1 on Windows and Android. If upgrading from Windows 2.3,
+Install over 2.4, 2.5, 2.5.1 or 2.5.2 on Windows and Android. If upgrading from Windows 2.3,
 uninstall that version first. Keep your Android app data.
 
 UPDATE CHECKS   |   INTRODUCED IN 2.4
@@ -702,7 +765,7 @@ the other link on a failed status read. If a command fails during a switch, chec
 the PC before tapping again. The app does not retry actions. Without ADB,
 use Wi-Fi or USB tethering. Only enable debugging on a trusted computer.
 
-STUDIO 2.5.2
+STUDIO 2.6
 Export your current dashboard before trying one of five templates.
 Review the draft and use Save to PC. Search the icon library by name
 or category when editing a tile. Symbol appearance depends on device fonts.
@@ -711,7 +774,7 @@ or APK. Keep the original filename. Verification runs locally. It checks
 the signature and package hash. The local verifier does not download
 or install updates. Install verified packages manually.
 Restore Studio-Pro.json to try a light dashboard. Export your current
-layout first. Studio accepts backups from 0.5 through 2.5.2. New backups
+layout first. Studio accepts backups from 0.5 through 2.6. New backups
 include shortcuts and the list of enabled packs. Review imported actions
 before saving. Use Save to PC to publish edits.
 

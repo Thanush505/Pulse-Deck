@@ -52,7 +52,9 @@ def tray(details, editor, stop, quick, status):
                         pystray.MenuItem('Mute / unmute', lambda: quick('Mute')),
                         pystray.MenuItem('Play / pause', lambda: quick('Play / pause')),
                         pystray.MenuItem('Start / pause focus', lambda: quick('Focus toggle')),
-                        pystray.MenuItem('Disable keyboard, sharing and pad', lambda: quick('Disable input')),
+                        pystray.MenuItem('Pause proximity lock · 5 min', lambda: quick('Pause lock')),
+                        pystray.MenuItem('Lock PC now', lambda: quick('Lock PC')),
+                        pystray.MenuItem('Emergency stop · input and automation', lambda: quick('Disable input')),
                         pystray.MenuItem('Stop screen sharing', lambda: quick('Stop sharing')),
                         pystray.MenuItem('Quit Pulse', stop))
     item = pystray.Icon('Pulse', icon, 'Pulse Deck', menu)

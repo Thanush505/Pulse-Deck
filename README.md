@@ -2,19 +2,35 @@
 
 Turn an Android phone or tablet into a customizable control panel for a Windows PC. Build a dashboard in Studio, pair the phone, then use touch controls to run shortcuts, adjust app volume, or switch virtual desktops.
 
-**v2.5.2** · Windows x64 · Android 9+ · Wi-Fi and USB
+**v2.6 · Smart Productivity & Remote Control** · Windows x64 · Android 9+ · Wi-Fi and USB
 
-[Windows installer](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/4b7c4c1d713649193f5646feca724e28b0946d68/PulseDeck-2.5.2-Setup.exe) · [Android APK](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/4b7c4c1d713649193f5646feca724e28b0946d68/PulseDeck-2.5.2.apk) · [Complete kit](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/4b7c4c1d713649193f5646feca724e28b0946d68/PulseDeck-2.5.2-Kit.zip) · [Release notes](https://github.com/Thanush505/Pulse-Deck/releases/tag/v2.5.2) · [Changelog](CHANGELOG.md)
+[Windows installer](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6/PulseDeck-2.6-Setup.exe) · [Android APK](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6/PulseDeck-2.6.apk) · [Complete kit](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6/PulseDeck-2.6-Kit.zip) · [Source ZIP](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6/PulseDeck-2.6-Source.zip) · [Release notes](https://github.com/Thanush505/Pulse-Deck/releases/tag/v2.6) · [Changelog](CHANGELOG.md)
 
-**Upgrading from v2.5 or v2.5.1? Install this release manually once.** Export your Studio draft and quit Pulse Deck from the Windows tray. Run the installer over your existing installation. Open the APK on Android and choose Update. Keep your app data. Earlier versions only detect attached release files, and this release uses the GitHub downloads branch.
+[Guide](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6/PulseDeck-2.6-Guide.txt) · [Offline editor](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6/PulseDeck-2.6-Offline.html) · [Command Desk dashboard](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6/PulseDeck-2.6-Workspace.json) · [Signed manifest](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6/PulseDeck-2.6-release.json) · [SHA-256 checksums](https://raw.githubusercontent.com/Thanush505/Pulse-Deck/refs/heads/downloads/v2.6/SHA256SUMS.txt)
 
-## New in v2.5.2
+**Already on v2.5.2?** Choose **Check for Updates** on both devices. On 2.5 or 2.5.1, install manually. Export your dashboard, quit Pulse from the Windows tray and back up `%LOCALAPPDATA%\PulseDeck\pulse.sqlite3`. Run Setup over your existing installation. On Android, open the APK and choose Update. Keep your app data. The Windows installer is unsigned and Android uses the existing development certificate.
 
-- **Windows and Android updates** — Check for Updates displays installed and latest versions, release notes, progress and retry options. Both clients prefer attached packages and use the matching downloads branch if attachments are incomplete. The signed manifest and SHA-256 checks are required for either source.
-- **Media page** — Now Playing caches artwork with an application-owned Android view tag. A failed widget can no longer send the whole dashboard back to pairing. Temporary connection retries keep the current page. Revoked or expired untrusted sessions still require pairing.
-- **Windows icon** — The launcher, shortcuts, installer, uninstaller, native control center, tray and Studio favicon use the same waveform as Android.
+## Getting started with Smart tools
 
-110 Python tests passed. Upgrade checks covered v2.5 and v2.5.1 databases and simulated version detection. Tests covered eight pages with Live sync in a paired browser, Studio Stage previews, Java update verification, and direct and TLS polling on loopback. Physical Windows and Android installs, native Stage rendering, Wi-Fi and USB handoff remain untested. The Windows installer is unsigned. The APK uses the same development signing certificate as v2.5 and v2.5.1.
+1. Request trusted pairing on Android. Compare IDs and approve in **Studio → Devices**. Use private Wi-Fi, USB tethering or Auto USB + Wi-Fi. Direct USB lacks HTTPS.
+2. Open **Smart tools → Permissions** on the PC. Allow only the features this phone needs. Review old text and classic touchpad grants separately. Use **Emergency stop** in Studio or the tray to suspend input and automation.
+3. Try **Workspaces → Coding**. Replace the targets with apps you use, expand a step to set its monitor, position or audio, then save. Choose **Assign tile → Save to PC**. Android Settings includes the same remote controls. Launch targets stay on the PC.
+4. On Android, use **Pad** and **Keyboard** to move the pointer, drag, scroll and send shortcuts. Combined mode shows both. For text or emoji use Insert text. Windows security boundaries still apply.
+5. Open **Pulse Icon Studio** in the inspector. Apply a variant or import an image, set a pressed or active state and save. Assigned images travel with your dashboard backup. Unassigned collections can be exported separately.
+
+![Workspace editor in Studio demo mode](docs/workspace26.png)
+![Pulse Icon Studio with generated variants](docs/icons26.png)
+
+### Privacy and automatic locking
+
+Clipboard capture starts off. History is encrypted for the current Windows user. Exclude sensitive apps before enabling it. Filtering is best effort. Android only reads the clipboard on request, and only explicitly shared items are listed. Transfers use plain text or reduced-size PNGs. Windows can retain HTML locally.
+
+Proximity Lock requires a trusted phone and a separate lock grant. Start the Android connection monitor, then enable the BLE beacon for Bluetooth mode. Signal strength and network loss are approximate. Leave time for Wi-Fi and USB switching and test cancellation before relying on automatic locking. The PC never unlocks automatically.
+
+![Clipboard sharing controls with sample text](docs/clips26.png)
+![Proximity Lock timing and device selection](docs/lock26.png)
+
+See the [installed guide](README.txt) for setup, restrictions and recovery and [validation report](docs/validation26.md) for test coverage.
 
 ## Dashboard sync in v2.5.1
 

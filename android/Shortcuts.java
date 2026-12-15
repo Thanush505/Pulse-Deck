@@ -8,11 +8,11 @@ import java.util.*;
 import org.json.*;
 
 final class Shortcuts {
-    static final String[] names={"Search","Keyboard","Pad","Screens","Mixer","PCs","Focus","Present","Apps","Timer","Stats"};
+    static final String[] names={"Search","Keyboard","Pad","Screens","Mixer","PCs","Focus","Present","Apps","Timer","Stats","Spaces","Clips","Lock"};
     static void bar(Main h){
         h.quick.removeAllViews();
         String slots=Identity.prefs(h).getString("bar13","0,1,2,3");
-        Runnable[] tasks={()->search(h),()->keyboard(h),()->Touchpad.open(h),()->Console.displays(h),h::mixer,()->Computers.show(h),()->h.run("Focus toggle"),()->new Presenter(h),()->Desk.apps(h),()->Desk.watch(h,true),()->Desk.watch(h,false)};
+        Runnable[] tasks={()->search(h),()->keyboard(h),()->Touchpad.open(h),()->Console.displays(h),h::mixer,()->Computers.show(h),()->h.run("Focus toggle"),()->new Presenter(h),()->Desk.apps(h),()->Desk.watch(h,true),()->Desk.watch(h,false),()->Smart.work(h,"","list"),()->Smart.clips(h),()->Smart.lock(h)};
         for(String slot:slots.split(",")){
             int i=Integer.parseInt(slot);
             Button b=h.button(names[i],tasks[i]);b.setTextSize(12);h.add(h.quick,b,i==1?4:3,44);
@@ -74,7 +74,8 @@ final class Shortcuts {
         });
         dialog.show();render.run();
     }
-    static void keyboard(Main h){
+    static void keyboard(Main h){InputDeck.open(h,0);}
+    static void legacy(Main h){
         Link pc=h.link;
         if(pc==null||!pc.secure()||pc.device.isEmpty()){
             Toast.makeText(h,"Use trusted pairing over Wi-Fi or Auto USB",Toast.LENGTH_LONG).show();return;

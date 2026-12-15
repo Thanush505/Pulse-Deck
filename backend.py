@@ -31,7 +31,10 @@ DEFAULTS = [
 ]
 
 
-class Backend:
+from smart import Smart
+
+
+class Backend(Smart):
     def __init__(self, path, demo=False, clock=time.monotonic):
         self.clock = clock
         self.studio_event = None
@@ -75,15 +78,21 @@ class Backend:
         self.controls.planner=self.planner
         self.controls.foreground=self.monitor.foreground
         self.controls.focus=Focus(clock)
+        self.smart_init()
         self.cached=None
         upgrade(self.design)
         self.packs = Packs(extra=self.design['macros'],rules=self.design['rules'],recorded=catalog.shortcuts(self.design))
         self.packs.guards=catalog.guards(self.design)
 
     def quick(self,action):
-        if action=='Stop sharing':
+        if action=='Pause lock':
+            self.guard.cancel()
+        elif action=='Lock PC':
+            self.guard.lock()
+        elif action=='Stop sharing':
             self.preview.stop()
         elif action=='Disable input':
+            self.smart_stop()
             self.preview.stop()
             self.inbox.clear()
             self.text_session.clear()
@@ -96,7 +105,7 @@ class Backend:
         self.devices.expire()
         self.text_session.expire(self.devices.online)
         self.preview.expire(self.devices.online)
-        return self.schedule.tick(self.packs,self.controls)
+        return not self.disabled and self.schedule.tick(self.packs,self.controls)
 
     def workspaces(self,req):
         op=req.get('op','list')
@@ -340,9 +349,11 @@ class Backend:
             if action not in self.packs.names or kind in ('Folder','App audio'):
                 raise ValueError()
             layouts[page][i]=action
+            design['tiles'][page][i].pop('states',None)
             design['tiles'][page][i].update(kind=kind,label=label,icon=icon,color=color,
                 radius=radius,animation=motion,image='',target=0,channel='',double='',hold='')
         refs={design['wallpaper']}|{t['image'] for row in design['tiles'] for t in row}
+        refs.update(key for row in design['tiles'] for t in row for key in t.get('states',{}).values())
         design['assets']={k:v for k,v in design['assets'].items() if k in refs}
         payload=dict(revision=rev,design=design,layouts=layouts)
         if len(json.dumps(payload,ensure_ascii=False).encode())>4900000:
@@ -391,6 +402,9 @@ class Backend:
             result=self.devices.manage({})
         else:
             result=self.devices.manage(req)
+            if req.get('op')=='revoke':
+                self.grant(req['id'],[])
+            self.mouse.tick()
         self.text_session.expire(self.devices.online)
         self.preview.expire(self.devices.online)
         result['inbox']=self.inbox.status(self.devices.online)
@@ -426,13 +440,15 @@ class Backend:
         if transport:
             live.update(last=now,route=transport)
         if route=='/ping':
-            return 200,dict(version='2.5.2',hybrid=self.hybrid,trusted=bool(live['device']))
+            return 200,dict(version='2.6',hybrid=self.hybrid,trusted=bool(live['device']))
         if route=='/remember':
             try:
                 return self.devices.register(token,body)
             except (ValueError,TypeError,KeyError,RecursionError):
                 return 400,{}
-        if command and route in ('/run','/mixer','/task','/pointer','/display','/text','/slides','/timer','/arrange','/compose','/upload') and body!='state':
+        if self.disabled and (route in ('/smart','/pointer','/slides','/display','/text','/mixer') or (route=='/run' and body!='state')):
+            return 403,{}
+        if command and route in ('/smart','/run','/mixer','/task','/pointer','/display','/text','/slides','/timer','/arrange','/compose','/upload') and body!='state':
             if not re.fullmatch('[a-f0-9-]{16,64}',command):
                 return 400,{}
             seen=self.devices.commands.setdefault(token,{})
@@ -442,6 +458,13 @@ class Backend:
                 seen.pop(next(iter(seen)))
             seen[command]=True
         try:
+            if route=='/smart':
+                if not command or body=='state':
+                    return 400,{}
+                try:
+                    return self.smart_request(token,live,body)
+                except Exception:
+                    return 400,dict(error='Check input or permission')
             if route=='/preview':
                 return self.preview.read(self.devices.online,live)
             if route=='/slides':
@@ -511,11 +534,12 @@ class Backend:
                 app=self.monitor.foreground()
                 profile=self.design['profiles'].get(app,self.packs.profiles.get(app))
                 state['pointer']=self.pointer_enabled
+                state['smart']=dict(lock=self.guard.label,workspace=self.launches.progress(),paused=self.disabled,foreground=app if app and any(t.get('states') and t.get('channel','').lower()==app.lower() for row in self.design['tiles'] for t in row) else '')
                 state['alerts']=self.alerts
                 state['alertIds']=self.alert_ids
                 if any(t['kind']=='Now playing' for row in self.design['tiles'] for t in row):
                     state['playing']=self.playback.read()
-                state.update(countdown=self.timer.state(),version='2.5.2',hybrid=self.hybrid,agenda=self.planner.items(),localTime=datetime.now().isoformat(timespec='minutes'))
+                state.update(countdown=self.timer.state(),version='2.6',hybrid=self.hybrid,agenda=self.planner.items(),localTime=datetime.now().isoformat(timespec='minutes'))
                 metrics=dict(self.monitor.sample(),mic=self.mic.sample())
                 reason='App rule' if profile is not None else 'No match'
                 if profile is None and self.design['triggers']:

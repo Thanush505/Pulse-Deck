@@ -35,7 +35,7 @@ final class Settings {
         LinearLayout box=h.box(1);ScrollView view=new ScrollView(h);view.addView(box);
         String version=h.state==null?"…":h.state.optString("version","older");
         box.addView(h.text(link.route()+" · "+link.latency+" ms · "+(link.secure()?"TLS pinned":"Local bridge")+
-            "\n"+(h.automatic&&h.state!=null?"Auto · "+h.state.optString("autoReason","")+"\n":"")+link.active+"\nAndroid 2.5.2 · PC "+version+"\nRetries "+h.retries+
+            "\n"+(h.automatic&&h.state!=null?"Auto · "+h.state.optString("autoReason","")+"\n":"")+link.active+"\nAndroid 2.6 · PC "+version+"\nRetries "+h.retries+
             "\nDashboard · "+h.samples+" responses · "+h.errors+" retries"+
             (h.samples>0?"\nMean "+h.totalMs/h.samples+" ms · Peak "+h.peakMs+" ms":""),14));
         LinearLayout tools=h.box(0);box.addView(tools,-1,-2);
@@ -43,7 +43,15 @@ final class Settings {
         h.add(tools,h.button("Timer",()->Desk.watch(h,true)),1,48);
         h.add(tools,h.button("Stats",()->Desk.watch(h,false)),1,48);
         box.addView(h.button("Send file to PC",()->Share.pick(h)),-1,h.dp(52));
-        box.addView(h.button("Keyboard & clipboard",()->Shortcuts.keyboard(h)),-1,h.dp(52));
+        box.addView(h.section("SMART TOOLS"));
+        box.addView(h.text("Allow each device in Studio → Smart tools → Permissions.",14));
+        box.addView(h.button("Workspaces",()->Smart.work(h,"","list")),-1,h.dp(52));
+        box.addView(h.button("Shared clipboard",()->Smart.clips(h)),-1,h.dp(52));
+        box.addView(h.button("Virtual keyboard",()->InputDeck.open(h,0)),-1,h.dp(52));
+        box.addView(h.button("Touchpad",()->InputDeck.open(h,6)),-1,h.dp(52));
+        box.addView(h.button("Proximity Lock",()->Smart.lock(h)),-1,h.dp(52));
+        box.addView(h.button("Keyboard & clipboard · legacy",()->Shortcuts.legacy(h)),-1,h.dp(52));
+        box.addView(h.button("Classic touchpad",()->Touchpad.legacy(h)),-1,h.dp(52));
         box.addView(h.button("Notification center",()->Features.alerts(h)),-1,h.dp(52));
         box.addView(h.button("Virtual desktops",()->Insights.desktops(h)),-1,h.dp(52));
         box.addView(h.button("Performance history",()->Insights.show(h,"CPU")),-1,h.dp(52));

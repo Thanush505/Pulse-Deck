@@ -271,7 +271,7 @@ public class Main extends Activity {
                         dashboard.images=media.optJSONObject("assets");
                     }
                     samples++;totalMs+=ms;peakMs=Math.max(peakMs,ms);
-                    if(state==null&&!"2.5.2".equals(response.optString("version")))
+                    if(state==null&&!"2.6".equals(response.optString("version")))
                         Toast.makeText(this,"PC and Android versions differ. Update both to the same release.",Toast.LENGTH_LONG).show();
                     state=response;dashboard.sample(response);refresh();
                     if(response.has("notice"))Toast.makeText(this,response.optString("notice"),Toast.LENGTH_LONG).show();
@@ -508,6 +508,7 @@ public class Main extends Activity {
         if(code==72&&result==RESULT_OK&&data!=null&&data.getData()!=null)sounds.importClip(this,data.getData());
     }
     public void onRequestPermissionsResult(int id,String[] permissions,int[] results){
+        if(id==26){Share.note(this,"If Bluetooth is allowed, tap Start beacon again.");return;}
         if(id==2){if(results.length>0&&results[0]==0)Settings.start(this);return;}
         if(results.length>0&&results[0]==0)scan();else home("Camera permission is needed for QR pairing.");
     }

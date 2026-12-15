@@ -1,0 +1,305 @@
+<style>
+#smart26{width:min(1090px,96vw);padding:0;max-height:92dvh;overflow:auto}
+#smart26>header{position:sticky;top:0;z-index:3;padding:16px 22px}
+#smart26 nav{margin:0;gap:6px}
+#sm26body{padding:22px}
+#smart26 .sm26grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px}
+#smart26 .sm26side{border-right:1px solid var(--line);padding-right:16px}
+#smart26 .sm26side button{width:100%;text-align:left;margin:3px 0;overflow-wrap:anywhere}
+#smart26 .sm26row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:8px 0}
+#smart26 .sm26row label{flex:1 1 115px;min-width:0;margin:0}
+#smart26 input:not([type=checkbox]),#smart26 select{padding:9px;width:100%;min-width:0}
+#smart26 input[type=checkbox]{display:inline;width:auto;accent-color:var(--lime)}
+#smart26 article{padding:14px;margin:10px 0;background:var(--field)}
+#smart26 .sm26danger{color:#ff9696;border-color:#be6262;background:#441f29}
+#sm26status{margin:0;padding:12px 22px;position:sticky;bottom:0;background:var(--surface);color:var(--lime);border-top:1px solid var(--line);z-index:2}
+#smart26 .sm26tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:12px 0}
+#smart26 .sm26tiles button{padding:10px 4px;font-size:12px;overflow-wrap:anywhere}
+#smart26 img,#smart26 canvas{max-width:100%;object-fit:contain}
+#smart26 .sm26tiles img{display:block;margin:0 auto 6px;width:58px;height:58px}
+#smart26 summary{display:list-item}
+#smart26 pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:115px;overflow:auto}
+#smart26 h3{margin:10px 0}
+#smart26 .sm26scroll{max-height:49vh;overflow:auto}
+#smart26 .sm26selected{outline:2px solid var(--lime)}
+@media(max-width:740px){#smart26 .sm26grid{grid-template-columns:1fr}#smart26>header{position:static}#smart26 .sm26side{border:none}#sm26body{padding:12px}}
+</style>
+<dialog id="smart26">
+ <header><h2>Pulse Deck</h2><button id="sm26stop" class="sm26danger">Emergency stop</button><button id="sm26close">Done</button><nav id="sm26nav" aria-label="Productivity tools"></nav></header>
+ <div id="sm26body"></div><p id="sm26status" role="status"></p>
+</dialog>
+<script>
+;(()=>{
+const dialog=$('smart26'),body=$('sm26body'),status=$('sm26status'),nav=$('sm26nav')
+const offline=document.title.includes('Offline'),names=['Workspaces','Clipboard','Touchpad','Keyboard','Proximity Lock','Icon Library','Permissions']
+let screen='',timer,apps=[],monitors=[],generation=0
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const api=(feature,op='list',rest={})=>request({smart:{feature,op,...rest}})
+const note=s=>status.textContent=s
+const run=fn=>async(...args)=>{try{await fn(...args)}catch(e){note(e.message||'Check settings and try again.')}}
+const btn=(text,fn,cls='')=>{const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=run(fn);return b}
+const click=(id,fn)=>$(id).onclick=run(fn)
+const choices=(list,v)=>list.map((x,i)=>{let [k,n]=Array.isArray(x)?x:[x,x];return '<option value="'+esc(k)+'" '+(String(k)===String(v)?'selected':'')+'>'+esc(n)+'</option>'}).join('')
+const assign=(kind,label,channel='',icon='',color='',image='')=>{
+ const t=tile();Object.assign(t,{kind,channel,label:label.slice(0,24),icon,image})
+ if(color)t.color=color
+ delete t.states;prune();select(chosen);changed();dialog.close()
+}
+const targetTitle=()=>data.design.pages[profile]+' · Tile '+(chosen+1)
+const grantHelp='Choose Devices in Studio and approve trusted pairing. Then allow this feature under Permissions.'
+const discover=async()=>{
+ if(offline||apps.length)return
+ let info=await api('discovery');apps=info.apps;monitors=info.screens
+}
+const open=run(async name=>{
+ if(!data)return
+ screen=name;clearInterval(timer);const g=++generation
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0;note(targetTitle());body.textContent='Loading…'
+ for(const b of nav.children)b.classList.toggle('active',b.textContent===name)
+ if(name==='Icon Library'||name==='Workspaces')await discover()
+ if(g!==generation)return
+ if(name==='Workspaces')return workspaces()
+ if(name==='Clipboard')return clips()
+ if(name==='Proximity Lock')return lock()
+ if(name==='Icon Library')return library()
+ if(name==='Permissions')return permissions()
+ const pad=name==='Touchpad'
+ body.innerHTML='<small class=eyebrow>ANDROID INPUT</small><h2>'+name+'</h2><p>'+grantHelp+'</p><article><h3>'+(pad?'Move, scroll and drag':'Keys and text')+'</h3><p>'+(pad?'Use Pad on Android. Tap to click, tap with two fingers for right click, or slide two fingers to scroll. Adjust acceleration and gestures in Options.':'Open Keyboard on Android. Select a layout, latch modifiers and tap a key. Use Type for Unicode or emoji. Windows controls access to elevated apps and secure desktops.')+'</p><div id=sminput class=sm26row></div></article>'
+ $('sminput').append(btn('Assign to '+targetTitle(),()=>assign(name,name,'',pad?'◉':'⌨'),'active'),btn('Device permissions',()=>open('Permissions')))
+})
+for(const name of names)if(!offline||name==='Icon Library')nav.append(btn(name,()=>open(name)))
+click('sm26close',()=>dialog.close());dialog.onclose=()=>{clearInterval(timer);generation++}
+$('sm26stop').hidden=offline
+click('sm26stop',async()=>{await api('permissions','stop');open('Permissions')})
+if(offline)$('smartOpen').hidden=true
+click('smartOpen',()=>open('Workspaces'));click('iconsOpen',()=>open('Icon Library'))
+async function permissions(){
+ const result=await api('permissions')
+ body.innerHTML='<h2>Trusted device permissions</h2><p>Grant each capability separately. Use trusted Wi-Fi or Auto USB with HTTPS. Clipboard access includes sending to Windows and reading items you share.</p><div id=smDevices></div>'
+ if(result.disabled)$('smDevices').append(btn('Resume input and automation',async()=>{await api('permissions','resume');permissions()},'active'))
+ if(!result.trusted.length)$('smDevices').append(btn('Pair or approve a device',()=>{dialog.close();$('devices').click()}))
+ for(const d of result.trusted){
+  const card=document.createElement('article')
+  card.innerHTML='<h3>'+esc(d.label)+'</h3><small>'+esc(d.id.slice(0,12))+'</small><div class=sm26row>'+['workspace','clipboard','mouse','keyboard','lock'].map(k=>'<label><input type=checkbox value="'+k+'" '+(result.grants[d.id]?.includes(k)?'checked':'')+'> '+k+'</label>').join('')+'</div>'
+  const save=async rights=>{await api('permissions','save',{id:d.id,rights});note('Permissions updated');permissions()}
+  card.append(btn('Apply permissions',()=>save([...card.querySelectorAll(':checked')].map(x=>x.value)),'active'),btn('Revoke all',()=>save([])))
+  $('smDevices').append(card)
+ }
+}
+const presets={'Coding':['VS Code','https://github.com','Chrome','C:\\Windows\\System32\\cmd.exe'],'Office':['Word','Excel','https://office.com'],'Study':['Notes','https://scholar.google.com'],'Gaming':['C:\\Program Files (x86)\\Steam\\steam.exe','https://discord.com/app'],'Video Editing':['C:\\Program Files\\Blackmagic Design\\DaVinci Resolve\\Resolve.exe','https://studio.youtube.com'],'Meeting':['https://meet.google.com','Notes'],'Custom':['Notes']}
+const step=target=>({target,args:[],app:'',mode:'keep',screen:0,delay:500,rect:[0,0,900,680],audio:-1})
+async function workspaces(){
+ body.innerHTML='<div class=sm26grid><div class=sm26side><small class=eyebrow>SAVED WORKSPACES</small><div id=smSaved></div><h3>Start from a template</h3><div id=smPresets></div></div><div><div class=sm26row><h2 style="margin-right:auto">Workspace launcher</h2><button id=smRun class=active>Launch</button><button id=smCancel>Cancel run</button></div><p id=smProgress role=status></p><div id=smWorkspace></div></div></div>'
+ let current,items=[]
+ const progress=r=>{if($('smProgress')){$('smProgress').textContent=r.status;$('smCancel').disabled=!r.busy}}
+ const refresh=async(id='')=>{
+  const r=await api('workspace');if(!$('smSaved'))return
+  progress(r);items=r.items;$('smSaved').replaceChildren(...items.map(x=>btn(x.icon+'  '+x.name,()=>edit(x))))
+  const x=items.find(v=>v.id===id)||items[0];if(x)edit(x);else preset('Coding')
+ }
+ const preset=k=>edit({name:k+' Workspace',icon:'▦',color:'#245355',page:-1,volume:-1,parallel:false,steps:presets[k].map(step)})
+ for(const name in presets)$('smPresets').append(btn('+ '+name,()=>preset(name)))
+ const read=()=>{
+  const value={name:$('smName').value.trim(),icon:$('smGlyph').value,color:$('smColor').value,page:+$('smPage').value,volume:+$('smVolume').value,parallel:$('smParallel').checked,steps:[]}
+  for(const card of $('smSteps').children){
+   let f=k=>card.querySelector('[name="'+k+'"]').value
+   let args;try{args=JSON.parse(f('args')||'[]')}catch{throw Error('Enter arguments as a JSON array of strings.')}
+   value.steps.push({target:f('target').trim(),app:f('app').trim(),args,mode:f('mode'),screen:+f('screen'),delay:+f('delay'),audio:+f('audio'),rect:['x','y','width','height'].map(n=>+f(n))})
+  }
+  return value
+ }
+ const add=s=>{
+  const card=document.createElement('article')
+  const field=(name,label,value,type='text')=>'<label>'+label+'<input type="'+type+'" name="'+name+'" value="'+esc(value)+'"></label>'
+  card.innerHTML='<div class=sm26row><label style="flex:4 1 270px">Application, URL or full path<input name=target list=smAppList value="'+esc(s.target)+'"></label>'+field('delay','Delay after · ms',s.delay,'number')+'<button>Remove</button></div><details><summary>Arguments, window placement and audio</summary><div class=sm26row>'+field('args','Arguments · JSON array',JSON.stringify(s.args))+field('app','Window process · e.g. chrome.exe',s.app)+'</div><div class=sm26row><label>Position<select name=mode>'+choices(['keep','left','right','fill','max','min','custom'],s.mode)+'</select></label><label>Monitor<select name=screen>'+choices(monitors.map((a,i)=>[i,(i+1)+' · '+a.slice(2).join('×')]),s.screen)+'</select></label>'+field('audio','Volume · −1 unchanged',s.audio,'number')+'</div><div class=sm26row>'+['x','y','width','height'].map((n,i)=>field(n,n,s.rect[i],'number')).join('')+'</div></details>'
+  card.querySelector('button').onclick=()=>card.remove();$('smSteps').append(card)
+ }
+ const command=async(op,extra={})=>{const r=await api('workspace',op,{id:current.id||'',...extra});progress(r);return r}
+ const save=async(copy=false)=>{
+  const value=read()
+  if(copy)value.name+=' copy'
+  const r=await command('save',{value,id:copy?'':current.id||''})
+  await refresh(r.id);note('Saved on this PC')
+ }
+ const edit=x=>{
+  current=x
+  $('smWorkspace').innerHTML='<div class=sm26row><label style="flex:3">Workspace name<input id=smName maxlength=48 value="'+esc(x.name)+'"></label><label>Symbol<input id=smGlyph maxlength=6 value="'+esc(x.icon)+'"></label><label>Color<input type=color id=smColor value="'+esc(x.color)+'"></label></div><div class=sm26row><label>Switch page<select id=smPage>'+choices([[-1,'Stay here'],...data.design.pages.map((p,i)=>[i,p])],x.page)+'</select></label><label>PC volume · −1 unchanged<input type=number min=-1 max=100 id=smVolume value="'+x.volume+'"></label><label><input type=checkbox id=smParallel '+(x.parallel?'checked':'')+'> Launch together</label></div><datalist id=smAppList>'+apps.map(a=>'<option value="'+esc(a.target)+'">'+esc(a.name)+'</option>').join('')+'</datalist><div id=smSteps></div><div id=smOps class=sm26row></div><p>Save only launch targets you trust. A permitted phone can run saved workspaces. Set a process name for URL, folder or shortcut placement.</p>'
+  x.steps.forEach(add)
+  $('smOps').append(btn('+ Step',()=>add(step(''))),btn('Save workspace',()=>save(),'active'),btn('Duplicate',()=>save(true)),btn('Assign tile',async()=>{
+    await save()
+    const app=await api('icon','list',{target:current.steps[0].target}).catch(()=>({}))
+    assign('Workspace',current.name,current.id,current.icon,current.color,app.image?asset(app.image):'')
+  }))
+  if(x.id){
+   $('smOps').append(btn('Capture windows',async()=>{await command('capture');await refresh(x.id)}))
+   if(x.snapshot)$('smOps').append(btn('Restore windows',()=>command('restore')))
+   $('smOps').append(btn('Delete',async()=>{if(confirm('Delete this workspace?')){await command('delete');refresh()}}))
+  }
+ }
+ click('smRun',async()=>{await save();await command('run')});click('smCancel',()=>command('cancel'))
+ await refresh()
+ if(screen==='Workspaces'&&dialog.open)timer=setInterval(()=>api('workspace','status').then(progress).catch(()=>note('Reconnect Studio')),900)
+}
+async function lock(){
+ const [r,d]=await Promise.all([api('lock'),api('permissions')]),c=r.settings
+ body.innerHTML='<h2>Proximity Lock</h2><p>Bluetooth signal strength is approximate. Network loss can happen while you are still nearby. Set a grace period for connection changes. Windows always requires its normal sign-in.</p><article><h3 id=smPresence></h3><div class=sm26row><label>Mode<select id=smMode>'+choices([['off','Disabled'],['ble','Bluetooth LE'],['network','Network fallback']],c.mode)+'</select></label><label>Trusted device<select id=smTrusted>'+choices(d.trusted.filter(v=>d.grants[v.id]?.includes('lock')).map(v=>[v.id,v.label]),c.device)+'</select></label></div><div class=sm26row><label>Signal · dBm<input type=number min=-110 max=-35 id=smSignal value="'+c.threshold+'"></label><label>Switching grace · s<input type=number min=15 max=600 id=smGrace value="'+c.grace+'"></label><label>Countdown · s<input list=smDelays type=number min=10 max=3600 id=smDelay value="'+c.delay+'"></label><datalist id=smDelays><option>10</option><option>30</option><option>60</option><option>120</option></datalist></div><p>Allow lock access in Permissions first. For BLE, start the phone beacon after applying. Leave the Android connection monitor running.</p><div class=sm26row id=smLockActions></div></article><h3>Event history</h3><pre id=smEvents></pre>'
+ const render=x=>{if($('smPresence')){$('smPresence').textContent=x.status+(x.signal?' · '+x.signal+' dBm':'');$('smEvents').textContent=x.events.join('\n')}}
+ render(r)
+ $('smLockActions').append(btn('Apply',async()=>{if($('smMode').value!=='off'&&!confirm('Enable automatic Windows lock on sustained loss of this signal?'))return
+ render(await api('lock','save',{settings:{device:$('smTrusted').value,mode:$('smMode').value,delay:+$('smDelay').value,grace:+$('smGrace').value,threshold:+$('smSignal').value}}));note('Saved')},'active'),btn('Cancel & pause 5 min',async()=>render(await api('lock','pause'))),btn('Lock now',async()=>{if(confirm('Lock Windows now?'))render(await api('lock','lock'))}),btn('Assign tile',()=>assign('Proximity','Proximity','','◇')))
+ if(screen==='Proximity Lock'&&dialog.open)timer=setInterval(()=>api('lock').then(render).catch(()=>note('Offline')),1000)
+}
+async function clips(){
+ let state=await api('clipboard'),c=state.settings,editing
+ body.innerHTML='<div class=sm26grid><div><h2>Clipboard</h2><p>Local history encrypted with Windows DPAPI. Sensitive filters are best effort. Only shared entries are visible to approved devices.</p><label><input type=checkbox id=smMonitor '+(c.enabled?'checked':'')+'> Capture new copies</label><label>Limit<input type=number min=1 max=100 id=smLimit value="'+c.limit+'"></label><label>Expire unpinned after hours<input id=smExpire type=number value="'+c.hours+'"></label><label>Exclude apps · comma separated<input id=smExclude value="'+esc(c.exclude)+'"></label><div id=smHistory class=sm26row></div></div><div><div class=sm26row><input type=search placeholder="Search text or category" id=smSearch><select id=smFilter>'+choices(['All','Pinned','Favorites','Shared','Image','Link','Text','Code','Formatted'])+'</select></div><textarea id=smText rows=3 placeholder="Text, reusable templates or code snippets"></textarea><div class=sm26row><label>Category<input id=smCategory maxlength=32></label><button class=active id=smAdd>Save text</button><button id=smCopy>Copy edited text</button><button id=smDelete>Delete selected</button></div><div id=smRows class=sm26scroll></div></div></div>'
+ const update=async(op,rest={})=>{state=await api('clipboard',op,rest);drawRows();note('Clipboard updated')}
+ const drawRows=()=>{
+  const q=$('smSearch').value.toLowerCase(),f=$('smFilter').value
+  const list=$('smRows');list.replaceChildren()
+  for(const x of state.items){
+   if(!(x.text+' '+x.category).toLowerCase().includes(q)||!(f==='All'||x.kind===f||f==='Pinned'&&x.pinned||f==='Favorites'&&x.favorite||f==='Shared'&&x.shared))continue
+   const a=document.createElement('article')
+   a.innerHTML='<label><input type=checkbox value="'+x.id+'"> '+esc(x.kind+' · '+x.category)+'</label>'
+   const view=document.createElement(x.image?'img':'pre')
+   if(x.image){view.src=x.image;view.height=125}else view.textContent=x.text
+   a.append(view)
+   const bar=document.createElement('div');bar.className='sm26row';a.append(bar)
+   const meta=k=>update('add',{...x,[k]:!x[k]})
+   if(!x.image)bar.append(btn('Edit',()=>{editing=x;$('smText').value=x.text;$('smCategory').value=x.category;$('smAdd').textContent='Save edit'}))
+   bar.append(btn('Copy',()=>update('copy',{id:x.id})),btn(x.pinned?'Unpin':'Pin',()=>meta('pinned')),btn(x.favorite?'★':'☆',()=>meta('favorite')),btn(x.shared?'Stop sharing':'Share',()=>update('share',{id:x.id})),btn('Delete',()=>update('delete',{ids:[x.id]})))
+   list.append(a)
+  }
+  if(!list.childElementCount)list.textContent='No matching clips'
+ }
+ $('smHistory').append(btn('Apply privacy settings',()=>update('settings',{settings:{enabled:$('smMonitor').checked,limit:+$('smLimit').value,hours:+$('smExpire').value,exclude:$('smExclude').value}}),'active'),btn('Clear all',()=>confirm('Clear all saved clips, including pins?')&&update('clear')),btn('Assign tile',()=>assign('Clipboard','Clipboard','','▤')))
+ click('smAdd',async()=>{await update('add',{...editing,text:$('smText').value,format:'',category:$('smCategory').value});editing=null;$('smText').value='';$('smAdd').textContent='Save text'})
+ click('smCopy',async()=>{await navigator.clipboard.writeText($('smText').value);note('Copied')})
+ click('smDelete',()=>update('delete',{ids:[...$('smRows').querySelectorAll(':checked')].map(x=>+x.value)}))
+ $('smSearch').oninput=$('smFilter').onchange=drawRows;drawRows()
+}
+function asset(url){
+ let key=Object.keys(data.design.assets).find(k=>data.design.assets[k]===url)
+ if(!key){key=crypto.randomUUID().replaceAll('-','');data.design.assets[key]=url}
+ return key
+}
+const catalog26={
+ 'Windows system':'Settings|Calculator|Notepad|Terminal','Browsers':'Chrome|Firefox|Edge|Brave','Microsoft Office':'Word|Excel|PowerPoint|Outlook','Google Workspace':'Docs|Sheets|Gmail|Drive','Development tools':'VS Code|Git|Terminal|Docker','Programming languages':'Python|Java|JavaScript|C++','Adobe Creative Cloud':'Photoshop|Illustrator|After Effects','Video and photo':'DaVinci Resolve|Lightroom|GIMP','Communication':'Teams|Zoom|Slack|Discord','Music and entertainment':'Spotify|Music|YouTube','Gaming':'Steam|Xbox','Streaming':'OBS|Stream','Cloud services':'OneDrive|Dropbox','AI tools':'ChatGPT|AI','Databases':'SQL|Postgres','File management':'Explorer|Files','System monitoring':'CPU|RAM|GPU','Productivity':'Focus|Tasks|Calendar','Keyboard shortcuts':'Copy|Paste|Undo','Mouse controls':'Mouse|Scroll','Power controls':'Power|Lock','Network controls':'Wi-Fi|Ethernet','Custom macros':'Macro|Run','Workspace launchers':'Coding|Office|Study|Gaming|Meeting'}
+const styles=['Original','Minimal','Outline','Filled','Light','Dark','Neon','Gradient','Glass','Rounded','Circle','Animated']
+const session={recent:[],favorites:[],custom:[]}
+async function library(){
+ let collection=offline?session:await api('collection')
+ let app,original='',chosenStyle='Gradient',uploaded='',uid=0
+ body.innerHTML='<h2>Pulse Icon Studio</h2><div class=sm26grid><div class=sm26side><input id=smFind type=search placeholder="Search apps and styles"><label>Collection<select id=smCollection>'+choices(['All','Installed','Favorites','Recent','Custom',...Object.keys(catalog26)])+'</select></label><div id=smApps class=sm26scroll></div><label>Custom app path<input id=smPath placeholder="C:\\Apps\\Editor.exe"></label><button id=smManual>Add app</button></div><div><div class=sm26row><h3 id=smAppName></h3><button id=smFav>☆ Favorite</button><button id=smRecent>Reset design</button><label>Style<select id=smStyle>'+choices(['All',...styles])+'</select></label><label>Palette<input id=smTint type=color value="#72e6c6"></label></div><div id=smVariants class=sm26tiles></div><article><div class=sm26row><img id=smPreview width=88 height=88 draggable=true alt="Selected design"><label>Text<input id=smLetters maxlength=6></label><label>Badge<input id=smBadge maxlength=4></label><label>Background<input id=smBg type=color value="#1d2a40"></label><label><input type=checkbox id=smClear> Transparent</label></div><div class=sm26row>'+[['Scale',30,120,88],['Padding',0,42,6],['Rotation',-180,180,0],['Opacity',10,100,100]].map(([n,a,b,v])=>'<label>'+n+'<input type=range id=sm'+n+' min='+a+' max='+b+' value='+v+'></label>').join('')+'</div><div class=sm26row><label>Button state<select id=smState>'+choices(['default','active','inactive','pressed','enabled','disabled'])+'</select></label><button class=active id=smApply>Apply to tile</button><button id=smReset>Clear state</button><button id=smKeep>Save to collection</button></div></article><div class=sm26row><label>Import icon or JSON pack<input id=smImport type=file accept=".png,.jpg,.jpeg,.svg,.ico,.webp,.gif,.json"></label><button id=smExport>Export collection</button><button id=smDrag>Drag to dashboard</button></div></div></div>'
+ const persist=async()=>{if(!offline)await api('collection','save',{value:collection})}
+ const records=()=>[...collection.custom.map(x=>({...x,group:'Custom'})),...apps.map(x=>({...x,group:'Installed'})),...Object.entries(catalog26).flatMap(([group,names])=>names.split('|').map(name=>({name,group})))]
+ const render=()=>{
+  const f=$('smCollection').value,q=$('smFind').value.toLowerCase()
+  const list=$('smApps');list.replaceChildren()
+  let rows=records().filter(a=>(a.name+' '+a.group+' '+(a.app||'')).toLowerCase().includes(q)&&(f==='All'||a.group===f||collection[f.toLowerCase()]?.includes(a.name)))
+  if(f==='Recent')rows.sort((a,b)=>collection.recent.indexOf(a.name)-collection.recent.indexOf(b.name))
+  for(const a of rows)list.append(btn(a.name,()=>pick(a),app===a?'active':''))
+  if(!list.childElementCount)list.textContent='No matches'
+ }
+ function raster(style){
+  const can=document.createElement('canvas');can.width=can.height=160
+  const c=can.getContext('2d'),tint=$('smTint').value,bg=$('smBg').value
+  c.translate(80,80);c.rotate(+$('smRotation').value*Math.PI/180)
+  const scale=(+$('smScale').value/100)*(1-+$('smPadding').value/80)
+  c.scale(scale,scale);c.globalAlpha=+$('smOpacity').value/100
+  const grad=c.createLinearGradient(-75,-75,75,75);grad.addColorStop(0,tint);grad.addColorStop(1,bg)
+  c.fillStyle=style==='Gradient'?grad:style==='Filled'?tint:style==='Light'?'#f8fafc':style==='Dark'?'#0c1019':style==='Glass'?tint+'55':bg
+  c.beginPath();c.roundRect(-72,-72,144,144,style==='Circle'?72:style==='Rounded'?42:24)
+  if(!$('smClear').checked&&!['Original','Minimal','Outline'].includes(style))c.fill()
+  if(['Outline','Glass','Neon'].includes(style)){c.lineWidth=5;c.strokeStyle=tint;c.stroke()}
+  if(style==='Neon'){c.shadowColor=tint;c.shadowBlur=14}
+  if(original&&['Original','Circle','Rounded','Glass','Gradient','Animated'].includes(style))c.drawImage(original,-50,-50,100,100)
+  else{
+   c.fillStyle=['Light','Filled'].includes(style)?'#101722':['Dark','Gradient'].includes(style)?'#fff':tint
+   c.textAlign='center';c.textBaseline='middle';c.font='bold 72px system-ui'
+   c.fillText($('smLetters').value||app.name.slice(0,2),0,0,124)
+  }
+  if($('smBadge').value){c.fillStyle='#ec6475';c.beginPath();c.arc(49,-48,29,0,7);c.fill();c.fillStyle='white';c.font='bold 24px system-ui';c.textAlign='center';c.fillText($('smBadge').value,49,-44,49)}
+  return can.toDataURL()
+ }
+ function preview(){
+  $('smPreview').src=chosenStyle==='Animated'&&uploaded.startsWith('data:image/gif;')?uploaded:raster(chosenStyle)
+ }
+ function variants(){
+  const panel=$('smVariants');panel.replaceChildren()
+  for(const style of styles){
+   if(style==='Animated'&&!uploaded.startsWith('data:image/gif;'))continue
+   if($('smStyle').value!=='All'&&$('smStyle').value!==style)continue
+   const b=btn(style,()=>{chosenStyle=style;variants()},chosenStyle===style?'sm26selected':'')
+   const img=new Image();img.src=style==='Animated'?uploaded:raster(style);b.prepend(img);panel.append(b)
+  }
+  preview()
+ }
+ const pick=async a=>{
+  let n=++uid;app=a;original=null;uploaded=a.image||''
+  $('smAppName').textContent=a.name;$('smLetters').value=a.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase()
+  $('smFav').textContent=collection.favorites.includes(a.name)?'★ Favorite':'☆ Favorite'
+  if(!uploaded&&a.target&&!offline){
+   const r=await api('icon','list',{target:a.target}).catch(()=>({image:''}))
+   if(uid!==n||!$('smVariants'))return
+   uploaded=r.image
+  }
+  if(uploaded){const pic=new Image();pic.src=uploaded;await pic.decode();if(uid!==n)return;original=pic}
+  chosenStyle=uploaded.startsWith('data:image/gif;')?'Animated':original?'Original':'Gradient';variants()
+ }
+ const apply=async(i=chosen)=>{
+  const t=tiles()[i],id=asset($('smPreview').src),state=$('smState').value
+  if(state==='default')t.image=id
+  else{t.states??={};t.states[state]=id}
+  if(app.app&&t.kind==='Action')t.channel=app.app
+  collection.recent=[...new Set([app.name,...collection.recent])].slice(0,16)
+  prune();select(i);changed();dialog.close();await persist()
+ }
+ click('smApply',()=>apply())
+ click('smReset',()=>{let s=$('smState').value;if(s==='default')tile().image='';else if(tile().states)delete tile().states[s];prune();changed();dialog.close()})
+ click('smDrag',()=>{
+  const url=$('smPreview').src
+  dialog.close();const bar=document.createElement('button');bar.textContent='Drag this icon onto a tile · click to cancel';bar.draggable=true
+  bar.style.display='block';bar.style.marginBottom='10px';$('grid').before(bar)
+  const img=new Image();img.src=url;img.height=42;bar.prepend(img)
+  bar.onclick=()=>bar.remove()
+  bar.ondragstart=e=>e.dataTransfer.setData('application/pulse-icon',url)
+  bar.ondragend=()=>bar.remove()
+ })
+ click('smManual',async()=>{let target=$('smPath').value,name=target.split('\\').pop();if(!name)return;let a=offline?{name,target,app:name}:await api('manual','add',{target});apps.unshift(a);render();await pick(a)})
+ click('smFav',async()=>{let a=collection.favorites;collection.favorites=a.includes(app.name)?a.filter(x=>x!==app.name):[app.name,...a].slice(0,80);await persist();render();$('smFav').textContent=collection.favorites.includes(app.name)?'★ Favorite':'☆ Favorite'})
+ click('smRecent',()=>{for(const name of ['Scale','Rotation','Padding','Opacity','Badge','Bg','Tint'])$('sm'+name).value=$('sm'+name).defaultValue;$('smClear').checked=false;return pick(app)})
+ click('smKeep',async()=>{const name=prompt('Name this icon',app.name+' '+chosenStyle);if(!name)return;collection.custom.unshift({name,image:$('smPreview').src});await persist();render();note('Saved')})
+ click('smExport',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(collection.custom)]));a.download='Pulse-icons.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})
+ $('smImport').onchange=run(async e=>{
+  const file=e.target.files[0];if(!file||file.size>3000000)throw Error('Choose a file under 3 MB')
+  if(file.name.endsWith('.json')){
+   const entries=JSON.parse(await file.text())
+   if(!Array.isArray(entries)||!entries.length||entries.length>80||entries.some(x=>typeof x.name!=='string'||!/^data:image\/(png|gif);base64,/.test(x.image)))throw Error('Invalid pack')
+   if(!offline)await api('pack','list',{entries})
+   if(collection.custom.length+entries.length>80)throw Error('Collection limit · 80 icons')
+   const clean=entries.map(x=>({name:x.name,image:x.image}))
+   collection.custom.push(...clean);await persist();render();return pick(clean[0])
+  }
+  const reader=new FileReader();reader.readAsDataURL(file);await new Promise((resolve,reject)=>{reader.onload=resolve;reader.onerror=reject})
+  const img=new Image();img.src=reader.result;await img.decode()
+  if(img.width>4096||img.height>4096)throw Error('Image too large')
+  let image=reader.result
+  if(!image.startsWith('data:image/gif;')){
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=160
+   const z=160/Math.max(img.width,img.height);canvas.getContext('2d').drawImage(img,(160-z*img.width)/2,(160-z*img.height)/2,z*img.width,z*img.height);image=canvas.toDataURL()
+  }else if(img.width>384||img.height>384||file.size>256000)throw Error('GIF limit · 384 px and 256 KB')
+  await pick({name:file.name.slice(0,40),image})
+ })
+ $('smFind').oninput=$('smCollection').onchange=render
+ for(const k of ['Scale','Padding','Rotation','Opacity','Badge','Letters','Clear','Tint','Bg','Style'])$('sm'+k).oninput=variants
+ render();await pick(records().find(a=>a.name===row()[chosen])||records()[0])
+}
+$('grid').addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('application/pulse-icon'))e.preventDefault()},true)
+$('grid').addEventListener('drop',e=>{
+ const value=e.dataTransfer.getData('application/pulse-icon'),i=[...$('grid').children].indexOf(e.target.closest('button'))
+ if(i<0||!/^data:image\/(png|gif);base64,/.test(value)||value.length>345000)return
+ e.preventDefault();e.stopImmediatePropagation();tiles()[i].image=asset(value);prune();select(i);changed()
+},true)
+})()
+</script>

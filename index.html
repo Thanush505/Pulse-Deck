@@ -365,6 +365,7 @@ function draw(){
  button.append(icon,title);$('grid').append(button)
  button.onclick=()=>{
  if(!editing){
+ if(['Workspace','Clipboard','Touchpad','Keyboard','Proximity'].includes(style.kind)){$('hint').textContent='Open this tool in the paired Android app.';return}
  if(style.kind==='Action')return tap()
  if(style.kind==='Radial')return wheelMenu()
  if(style.kind==='Now playing')return run('Play / pause')

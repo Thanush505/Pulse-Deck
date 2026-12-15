@@ -7,6 +7,14 @@ import java.util.concurrent.*;
 
 /** Visible, opt-in connection monitor. Never sends a desktop action. */
 public class MonitorService extends Service {
+    final Beacon beacon=new Beacon(this);
+    volatile Link beaconLink;
+    volatile String advertised="";
+    void advertise(Link link,String next){
+        beaconLink=next.isEmpty()?null:link;
+        advertised=next;
+        beacon.set(next);
+    }
     static volatile Link connection;
     static volatile boolean running;
     private static final String CHANNEL="pulse_connection";
@@ -34,15 +42,25 @@ public class MonitorService extends Service {
                 String message;
                 try{
                     current.send("/ping","state");
+                    if(current==beaconLink){
+                        String next=current.send("/smart",Smart.data("feature","lock","op","list").toString()).optString("beacon");
+                        if(!next.equals(advertised))getMainExecutor().execute(()->{
+                            if(running&&connection==current&&beaconLink==current)advertise(current,next);
+                        });
+                    }
                     message=current.route()+" · "+current.latency+" ms";
                 }catch(Exception e){
+                    if("PC response 403".equals(e.getMessage())&&current==beaconLink)
+                        getMainExecutor().execute(()->advertise(null,""));
                     if("PC response 401".equals(e.getMessage())){stopSelf();return;}
                     message="Waiting for PC";
                 }
                 if(running)nm.notify(81,notice(message));
             },2,15,TimeUnit.SECONDS);
         }
+        if(connection!=beaconLink&&beaconLink!=null)advertise(null,"");
+        if(intent.hasExtra("beacon"))advertise(connection,intent.getStringExtra("beacon"));
         return START_NOT_STICKY;
     }
-    public void onDestroy(){running=false;connection=null;worker.shutdownNow();super.onDestroy();}
+    public void onDestroy(){beacon.stop();running=false;connection=null;worker.shutdownNow();super.onDestroy();}
 }

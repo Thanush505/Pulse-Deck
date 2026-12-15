@@ -10,13 +10,13 @@ runtime = bundle / 'runtime'
 runtime.mkdir(parents=True, exist_ok=True)
 with ZipFile(next(Path('.').glob('python-3.12.*-embed-amd64.zip'))) as archive:
     archive.extractall(runtime)
-for wheel in Path('wheels').glob('*.whl'):
+for wheel in sorted(Path('wheels').glob('*.whl')):
     if not wheel.name.startswith('python_xlib'):
         with ZipFile(wheel) as archive:
             archive.extractall(runtime / 'packages')
 (runtime/'python312._pth').write_text('python312.zip\n.\npackages\n..\nimport site\n')
 for path in src.iterdir():
-    if (path.name=='UPDATES.md' or path.suffix in ('.html','.py','.txt','.json')) and path.name not in ('test_backend.py','test_updates.py','package.py','make_offline.py','pack_sdk.py'):
+    if (path.name=='UPDATES.md' or path.suffix in ('.html','.py','.txt','.json')) and path.name not in ('test_smart.py','test_backend.py','test_updates.py','package.py','make_offline.py','pack_sdk.py'):
         copy2(path, bundle)
 copytree(src / 'plugins', bundle / 'plugins', dirs_exist_ok=True)
 copy2(src/'PulseDeck.ico',bundle)

@@ -54,7 +54,7 @@ class Studio:
         webbrowser.open(self.link)
 
     async def page(self, req):
-        return web.Response(text=Path(__file__).with_name('studio.html').read_text(encoding='utf8'),
+        return web.Response(text=Path(__file__).with_name('studio.html').read_text(encoding='utf8').replace('<!-- productivity -->',Path(__file__).with_name('smart26.html').read_text(encoding='utf8')),
                             content_type='text/html', headers={'X-Frame-Options':'DENY',
                             'Referrer-Policy':'no-referrer','Cache-Control':'no-store'})
 
@@ -66,6 +66,12 @@ class Studio:
             payload = await req.json()
             if not isinstance(payload, dict):
                 raise ValueError()
+            if set(payload)=={'smart'}:
+                try:
+                    value=await self.service.worker_call(self.service.backend.studio_smart,payload['smart'])
+                    return web.json_response(value,headers={'Cache-Control':'no-store'})
+                except Exception:
+                    return web.json_response(dict(error='Check settings, permissions and limits'),status=400)
             if set(payload)=={'github'}:
                 if payload['github']=='progress':
                     result=self.updates.progress
@@ -91,7 +97,7 @@ class Studio:
                 if self.current_pin!=self.service.backend.pin:
                     self.refresh_codes()
                 self.service.changed.set() if payload['devices'].get('op','list')!='list' else None
-                return web.json_response(dict(result,mode=self.service.mode,version='2.5.2',
+                return web.json_response(dict(result,mode=self.service.mode,version='2.6',
                     bridge=self.service.bridge.status if self.service.bridge else 'Off',
                     streams=len(self.service.clients),addresses=self.addresses,
                     fingerprint=self.fingerprint),headers={'Cache-Control':'no-store'})

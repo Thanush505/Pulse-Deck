@@ -84,7 +84,7 @@ def validate(style):
         if not re.fullmatch(r'[a-z0-9_. -]{1,60}\.exe',app) or type(page)!=int or not 0<=page<len(pages):
             raise ValueError()
     assets = style['assets']
-    if not isinstance(assets,dict) or len(assets)>73:
+    if not isinstance(assets,dict) or len(assets)>433:
         raise ValueError()
     refs = set()
     if style['wallpaper']:
@@ -105,8 +105,15 @@ def validate(style):
                 raise ValueError()
             if type(t['radius'])!=int or not 0<=t['radius']<=60:
                 raise ValueError()
-            if (set(t) != {'radius','double','hold','rect','channel','icon','size','color','kind','target','animation','image','label'}
-                    or t['kind'] not in ('Action','Displays','Mic level','Now playing','Alerts','Radial','Folder','CPU','RAM','GPU','Disk','Network','Overdue','Clock','Countdown','Master dial','Fader','Volume','Tasks','Calendar','Pomodoro','App audio','Battery')
+            states=t.get('states',{})
+            if not isinstance(states,dict) or not set(states)<={'active','inactive','pressed','enabled','disabled'}:
+                raise ValueError()
+            for value in states.values():
+                if not isinstance(value,str) or not value:
+                    raise ValueError()
+                refs.add(value)
+            if (set(t)-{'states'} != {'radius','double','hold','rect','channel','icon','size','color','kind','target','animation','image','label'}
+                    or t['kind'] not in ('Workspace','Clipboard','Touchpad','Keyboard','Proximity','Action','Displays','Mic level','Now playing','Alerts','Radial','Folder','CPU','RAM','GPU','Disk','Network','Overdue','Clock','Countdown','Master dial','Fader','Volume','Tasks','Calendar','Pomodoro','App audio','Battery')
                     or t['animation'] not in ('None','Glow','Float')
                     or type(t['target']) is not int or not 0<=t['target']<len(pages)
                     or not isinstance(t['label'],str) or len(t['label'])>24

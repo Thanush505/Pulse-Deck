@@ -72,7 +72,12 @@ final class Panel {
         if(label.isEmpty())label=kind.equals("Action")?action:kind.equals("Folder")?pages.getString(target):kind;
         final String title=label;
         Button b=host.button(title,()->{
-            if(kind.equals("Countdown"))Desk.watch(host,true);
+            if(kind.equals("Workspace"))Smart.work(host,t.optString("channel"),t.optString("channel").isEmpty()?"list":"run");
+            else if(kind.equals("Keyboard"))InputDeck.open(host,0);
+            else if(kind.equals("Touchpad"))InputDeck.open(host,6);
+            else if(kind.equals("Clipboard"))Smart.clips(host);
+            else if(kind.equals("Proximity"))Smart.lock(host);
+            else if(kind.equals("Countdown"))Desk.watch(host,true);
             else if(kind.equals("Overdue"))Planner.show(host,"Tasks");
             else if(kind.equals("Radial"))Features.radial(host);
             else if(kind.equals("Alerts"))Features.alerts(host);
@@ -113,7 +118,14 @@ final class Panel {
             JSONArray alerts=host.state.optJSONArray("alerts");
             b.setMaxLines(3);b.setText(alerts==null||alerts.length()==0?"No alerts":Features.unread(host)+" unread\n"+alerts.optString(0));
         });
-        else if(kind.equals("Action")||kind.equals("Folder")){
+        else if(kind.equals("Action")||kind.equals("Folder")||Arrays.asList("Workspace","Keyboard","Clipboard","Proximity","Touchpad").contains(kind)){
+            if(kind.equals("Proximity")||kind.equals("Workspace"))meters.add(()->{
+                JSONObject state=host.state.optJSONObject("smart");
+                if(state==null)return;
+                JSONObject job=state.optJSONObject("workspace");
+                String info=kind.equals("Proximity")?state.optString("lock"):job!=null&&job.optBoolean("busy")?job.optString("status"):"";
+                b.setText(title+(info.isEmpty()?"":"\n"+info));
+            });
             Drawable image=picture(t.optString("image"),false);
             if(image!=null){
                 b.setCompoundDrawablesWithIntrinsicBounds(null,image,null,null);
@@ -176,6 +188,37 @@ final class Panel {
                 }
                 b.setCompoundDrawablesWithIntrinsicBounds(null,graph,null,null);b.invalidate();
                 b.setPadding(0,host.dp(10),0,0);
+            });
+        }
+        JSONObject states=t.optJSONObject("states");
+        if(states!=null){
+            Map<String,Drawable> variants=new HashMap<>();
+            for(Iterator<String> it=states.keys();it.hasNext();){
+                String name=it.next();variants.put(name,picture(states.getString(name),false));
+            }
+            Drawable normal=b.getCompoundDrawables()[1];
+            String[] previous={""};
+            meters.add(()->{
+                JSONObject smart=host.state.optJSONObject("smart");
+                if(smart==null)return;
+                JSONObject job=smart.optJSONObject("workspace");
+                boolean active=kind.equals("Workspace")?job!=null&&job.optBoolean("busy")&&t.optString("channel").equals(job.optString("current")):
+                    kind.equals("Proximity")?!smart.optString("lock").equals("Off"):
+                    action.equals("Mute")?host.state.optBoolean("muted"):
+                    action.equals("Play / pause")?host.state.optJSONObject("playing")!=null&&host.state.optJSONObject("playing").has("title"):
+                    !t.optString("channel").isEmpty()&&t.optString("channel").equalsIgnoreCase(smart.optString("foreground"));
+                String state=smart.optBoolean("paused")?"disabled":active?"active":"inactive";
+                if(state.equals(previous[0]))return;
+                previous[0]=state;
+                Drawable current=variants.get(state);
+                if(current==null&&!smart.optBoolean("paused"))current=variants.get("enabled");
+                if(current==null)current=normal;
+                if(variants.containsKey("pressed")){
+                    StateListDrawable set=new StateListDrawable();
+                    set.addState(new int[]{android.R.attr.state_pressed},variants.get("pressed"));
+                    set.addState(new int[0],current==null?new ColorDrawable(0):current);current=set;
+                }
+                b.setCompoundDrawablesWithIntrinsicBounds(null,current,null,null);
             });
         }
         Animation effect=null;

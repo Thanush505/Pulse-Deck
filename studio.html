@@ -235,7 +235,7 @@ dialog::backdrop{background:#050912ba;backdrop-filter:blur(5px)}
 #liveSync{width:18px;height:18px;margin:0;accent-color:var(--lime)}
 #syncLabel:has(:checked){color:var(--lime)}
 </style>
-<header><h1><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#72e6c6"/><path d="M7 25H14L20 11L27 37L33 22L36 25H41" fill="none" stroke="#0e121b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Pulse Deck <small>STUDIO 2.5.2</small></h1><label id=syncLabel title="Automatically save edits and send page changes to paired controllers"><input id=liveSync type=checkbox autocomplete=off>Live sync</label><span id=msg role=status></span><button id=pair><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 2H17V22H7Z M11 19H13"/></svg>Pair phone</button><button id=save><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4H16L20 8V20H4Z M8 4V10H15V4 M9 20V15H15V20"/></svg>Save to PC</button></header><nav class=utility aria-label="Studio tools"><button id=personal19>Profiles</button><button id=control18>Control center</button><button id=devices>Devices</button><button id=showTemplates>Templates</button><button id=library>Action packs</button><button id=tools>Planner &amp; snippets</button><button id=versions>Check for Updates</button><button id=backup>Export</button><button id=importBtn>Restore</button><input hidden type=file accept=".json" id=restore>
+<header><h1><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#72e6c6"/><path d="M7 25H14L20 11L27 37L33 22L36 25H41" fill="none" stroke="#0e121b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Pulse Deck <small>STUDIO 2.6</small></h1><label id=syncLabel title="Automatically save edits and send page changes to paired controllers"><input id=liveSync type=checkbox autocomplete=off>Live sync</label><span id=msg role=status></span><button id=pair><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 2H17V22H7Z M11 19H13"/></svg>Pair phone</button><button id=save><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4H16L20 8V20H4Z M8 4V10H15V4 M9 20V15H15V20"/></svg>Save to PC</button></header><nav class=utility aria-label="Studio tools"><button class=active id=smartOpen>Smart tools</button><button id=personal19>Profiles</button><button id=control18>Control center</button><button id=devices>Devices</button><button id=showTemplates>Templates</button><button id=library>Action packs</button><button id=tools>Planner &amp; snippets</button><button id=versions>Check for Updates</button><button id=backup>Export</button><button id=importBtn>Restore</button><input hidden type=file accept=".json" id=restore>
 </nav>
 <main><section id=widgets><h2>Widget library</h2><p>Drag to place, or click to replace the selected tile.</p><input id=widgetSearch placeholder="Search widgets" aria-label="Search widgets"><div id=shelf></div></section>
 <section><div class=workspaceTitle><h2>Dashboard</h2><button id=preview16><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4H20V17H4Z M9 21H15 M12 17V21"/></svg>Stage preview</button></div><nav class=pageTabs aria-label="Dashboard pages"><button id=work>Work</button><button id=writing>Writing</button><span id=pageList></span><button id=addPage>+ Page</button></nav><nav class=editTools aria-label="Page tools"><button id=share17>Export page</button><button id=load17>Import page</button><input hidden type=file id=pageFile17 accept=".json"><button id=commands20 title="Ctrl + Shift + P">Commands</button><button id=find13>Find · Ctrl K</button><button id=rename hidden>Rename</button><button id=removePage hidden>Remove</button></nav>
@@ -244,13 +244,13 @@ dialog::backdrop{background:#050912ba;backdrop-filter:blur(5px)}
 <details><summary>Spotify &amp; OBS</summary><p>Start playback in Spotify for Windows. Assign Spotify actions to tiles to control that session.</p><p>Enable OBS WebSocket v5 on local port 4455. The password stays in memory until Pulse quits or you disconnect OBS. All paired devices can trigger OBS actions while enabled.</p>
 <label>OBS password<input type=password autocomplete=off id=obsPass></label><button id=enable>Enable OBS</button> <button id=disable>Disable</button><p id=obsStatus></p></details>
 </article></section>
-<aside><small class=eyebrow>INSPECTOR</small><h2 id=title>Tile settings</h2><button id=editWheel19>Radial shortcuts</button> <button id=jump15>Build workflow</button> <button id=launch13>Apps &amp; workspaces</button><div class=row><label>Widget<select id=kind><option>Action</option><option>Folder</option><option>Radial</option><option>Now playing</option><option>Alerts</option><option>Mic level</option><option>Displays</option><option>CPU</option><option>RAM</option><option>GPU</option><option>Disk</option><option>Network</option><option>Overdue</option><option>Master dial</option><option>Fader</option><option>Volume</option><option>Clock</option><option>Pomodoro</option><option>Countdown</option><option>App audio</option><option>Battery</option><option>Calendar</option><option>Tasks</option></select></label><label>Motion<select id=motion><option>None</option><option>Float</option><option>Glow</option></select></label></div>
+<aside><small class=eyebrow>INSPECTOR</small><h2 id=title>Tile settings</h2><button id=editWheel19>Radial shortcuts</button> <button id=jump15>Build workflow</button> <button id=launch13>Apps &amp; workspaces</button><div class=row><label>Widget<select id=kind><option>Action</option><option>Folder</option><option>Radial</option><option>Now playing</option><option>Alerts</option><option>Mic level</option><option>Displays</option><option>CPU</option><option>RAM</option><option>GPU</option><option>Disk</option><option>Network</option><option>Overdue</option><option>Master dial</option><option>Fader</option><option>Volume</option><option>Clock</option><option>Pomodoro</option><option>Countdown</option><option>App audio</option><option>Battery</option><option>Calendar</option><option>Tasks</option><option>Workspace</option><option>Clipboard</option><option>Touchpad</option><option>Keyboard</option><option>Proximity</option></select></label><label>Motion<select id=motion><option>None</option><option>Float</option><option>Glow</option></select></label></div>
 <div id=channelBox hidden><label>Audio session<input id=channel maxlength=100 list=channels placeholder="chrome.exe"></label><datalist id=channels></datalist><button id=refreshApps>Refresh active apps</button></div><label id=act>Action<select id=action></select></label><label id=dest>Open page<select id=target></select></label>
 <details id=gestures><summary>Tap gestures</summary><p>Additional actions for Android and browser controls. Long press fires once.</p>
 <label>Double tap<select id=double></select></label><label>Long press<select id=hold></select></label></details>
 <p id=mediaInfo hidden>Saving this tile shares the current Windows track and cover with paired devices. Tap it to play or pause.</p>
 <label>Display name<input id=caption maxlength=24 placeholder="Use default name"></label>
-<button id=chooseIcon>Browse icons</button><details><summary>Custom icon</summary><label>SVG, PNG or GIF · up to 256 KB<input type=file id=picture accept="image/png,image/gif,image/svg+xml,.svg"></label><button id=clearImage>Remove image</button></details><div class=row><label>Icon or emoji<input id=glyph maxlength=6 placeholder="✦"></label><label>Tile color<input id=color type=color></label></div>
+<button id=iconsOpen>Pulse Icon Studio</button><button id=chooseIcon>Browse icons</button><details><summary>Custom icon</summary><label>SVG, PNG or GIF · up to 256 KB<input type=file id=picture accept="image/png,image/gif,image/svg+xml,.svg"></label><button id=clearImage>Remove image</button></details><div class=row><label>Icon or emoji<input id=glyph maxlength=6 placeholder="✦"></label><label>Tile color<input id=color type=color></label></div>
 <div class=row><label>Corner radius · <span id=radiusValue></span><input type=range min=0 max=60 id=radius></label>
 <label>All tile gaps · <span id=gapValue></span><input type=range min=0 max=18 id=gap></label></div><div id=bounds><label>X<input type=number id=posX min=0 max=9></label><label>Y<input type=number id=posY min=0 max=93></label><label>Width<input type=number id=width min=3 max=12></label><label>Height<input type=number id=height min=3 max=10></label></div>
 <details><summary>Record shortcut</summary><label>Name<input id=keyName maxlength=24 placeholder="Quick find"></label>
@@ -372,7 +372,7 @@ dialog::backdrop{background:#050912ba;backdrop-filter:blur(5px)}
 <dialog id=symbols><nav><h2>Choose an icon</h2><button class=done>Done</button></nav><input type=search placeholder="Search by category or symbol" id=iconSearch><div class=row><input id=pinName22 placeholder="Name this tile’s icon" maxlength=24 aria-label="Saved icon name"><button id=pin22>Save tile icon</button></div><small id=note22 role=status></small><nav id=groups></nav><div id=iconTray></div></dialog>
 <dialog id=palette20><nav><h2>Commands</h2><button class=done>Close</button></nav><input id=query20 aria-label="Search commands" placeholder="Search commands and pages"><div id=results20></div><small>↑ ↓ Select　 Enter Open　 Esc Close</small></dialog>
 <dialog id=templates><nav><h2>Templates</h2><button class=done>Done</button></nav><p>Choose a starting point. Your saved dashboard stays active until you select Save to PC.</p><div id=tplList></div><p id=tplError></p></dialog>
-<dialog id=updates><nav><h2>Check for Updates</h2><button class=done>Done</button></nav><section id=online24><small>GITHUB RELEASES &nbsp; / &nbsp; INSTALLED 2.5.2</small>
+<dialog id=updates><nav><h2>Check for Updates</h2><button class=done>Done</button></nav><section id=online24><small>GITHUB RELEASES &nbsp; / &nbsp; INSTALLED 2.6</small>
 <h3 id=status24 role=status>Checking release status…</h3>
 <p id=latest24></p><details id=notesBox hidden><summary>Release notes</summary><p id=notes24 style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:28vh;overflow:auto"></p></details>
 <progress id=progress24 hidden style="width:100%"></progress>
@@ -640,6 +640,10 @@ function draw(){
  if(t.kind==='Radial')icon.textContent='◉'
  if(t.kind==='Now playing'){icon.className='album';icon.textContent='♫'}
  if(t.kind==='Alerts')icon.textContent='◌'
+ if(['Workspace','Clipboard','Touchpad','Keyboard','Proximity'].includes(t.kind)){
+  icon.textContent=t.icon||({Workspace:'▦',Clipboard:'▤',Touchpad:'◉',Keyboard:'⌨',Proximity:'◇'})[t.kind]
+  if(t.image){const pic=new Image();pic.src=data.design.assets[t.image];icon.replaceChildren(pic)}
+ }
  if(['Action','Folder'].includes(t.kind)&&(t.double||t.hold))el.dataset.extra=[t.double?'×2':'',t.hold?'◷':''].join(' ')
  el.style.margin=data.design.gap/2+'px';el.style.borderRadius=t.radius+'px'
  el.className=t.animation
@@ -719,7 +723,7 @@ for(const [id,bg,accent,color] of [['slate','#101114','#cffb78','#282932'],['ber
  $(id).onclick=()=>{const d=data.design;d.theme='Dark';d.background=bg;d.accent=accent;d.tiles.flat().forEach(t=>t.color=color);select(chosen);changed()}
 }
 function prune(){
- const d=data.design,refs=new Set([d.wallpaper,...d.tiles.flat().map(t=>t.image)])
+ const d=data.design,refs=new Set([d.wallpaper,...d.tiles.flat().flatMap(t=>[t.image,...Object.values(t.states||{})])])
  for(const k of Object.keys(d.assets))if(!refs.has(k))delete d.assets[k]
 }
 for(const [id,clear,field] of [['picture','clearImage','image'],['wall','clearWall','wallpaper']]){
@@ -931,7 +935,7 @@ $('images18').onclick=()=>{
  const remove=document.createElement('button');remove.textContent='Remove from dashboard'
  remove.onclick=()=>{
  if(!confirm('Remove this image from all tiles and wallpaper in this draft?'))return
- for(const t of d.tiles.flat())if(t.image===key)t.image=''
+ for(const t of d.tiles.flat()){if(t.image===key)t.image='';for(const s in t.states)if(t.states[s]===key)delete t.states[s]}
  if(d.wallpaper===key)d.wallpaper=''
  prune();changed();$('assets18').close()
  }
@@ -1026,7 +1030,7 @@ $('iconSearch').oninput=icons
 $('chooseIcon').onclick=()=>{icons();$('symbols').showModal();library22()}
 for(const id of ['palette20','sound14','launcher13','search13','scheduler12','palette12','autoDialog','toolsPanel','symbols','templates','connections','updates'])$(id).querySelector('.done').onclick=()=>$(id).close()
 $('showTemplates').onclick=()=>$('templates').showModal()
-for(const [name,desc] of [['Command Desk','Virtual desktops, performance and audio · six pages'],['Flow','Pulse 2.5.2 · timing, planning and quick controls'],['Everyday','Five pages · productivity, media, coding and a countdown'],['Focus','Two pages · Pomodoro, calendar and writing'],['Studio Pro','Per-app audio, Discord and productivity tools'],['Productivity','Five pages · planning, tasks and clipboard'],['Studio','Music, recording and performance graphs'],['Orbit','Quick actions, media, alerts and a radial menu']]){
+for(const [name,desc] of [['Command Desk','Virtual desktops, performance and audio · six pages'],['Flow','Pulse 2.6 · timing, planning and quick controls'],['Everyday','Five pages · productivity, media, coding and a countdown'],['Focus','Two pages · Pomodoro, calendar and writing'],['Studio Pro','Per-app audio, Discord and productivity tools'],['Productivity','Five pages · planning, tasks and clipboard'],['Studio','Music, recording and performance graphs'],['Orbit','Quick actions, media, alerts and a radial menu']]){
  const b=document.createElement('button'),sub=document.createElement('small')
  b.textContent=name;sub.textContent=desc;b.append(sub)
  b.onclick=async()=>{
@@ -1183,7 +1187,7 @@ $('verify').onclick=async()=>{
  const info=JSON.parse(payload)
  const sum=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('')
  if(info.product!=='Pulse Deck'||!Object.values(info.files).includes(sum))throw Error('File does not match the signed release.')
- const newer=info.version.localeCompare('2.5.2',undefined,{numeric:true})
+ const newer=info.version.localeCompare('2.6',undefined,{numeric:true})
  out.textContent='Verified · Pulse Deck '+info.version+' · '+(newer>0?'Newer build. Back up your layout and quit Pulse before upgrading.':newer===0?'Same version as Studio.':'Older build. Keep the current version.')
  }catch(e){out.textContent='Not verified · '+e.message}
 }
@@ -1271,6 +1275,7 @@ const families=[
  ['Workspace','#aeccff',[['Action','↗'],['Folder','▦'],['Radial','◎'],['Alerts','◌']]],
  ['Productivity','#b8f4c2',[['Clock','◷'],['Pomodoro','◴'],['Countdown','◷'],['Tasks','☑'],['Overdue','◷'],['Calendar','▤']]],
  ['Audio','#e1b4ff',[['Now playing','♫'],['Master dial','◴'],['Fader','↕'],['Volume','◖'],['App audio','◉'],['Mic level','▥']]],
+ ['Smart tools','#72e6c6',[['Workspace','▦'],['Clipboard','▤'],['Touchpad','◉'],['Keyboard','⌨'],['Proximity','◇']]],
  ['System','#ffc292',[['CPU','▧'],['RAM','▰'],['GPU','⌁'],['Disk','◒'],['Network','⇅'],['Battery','⚡'],['Displays','▣']]]
 ]
 const widgetNames=families.flatMap(f=>f[2].map(pair=>pair[0]))
@@ -1584,7 +1589,7 @@ $('share17').onclick=async()=>{
  const images={}
  for(const tile of page){
   tile.target=0
-  if(tile.image)images[tile.image]=assets[tile.image]
+  for(const id of [tile.image,...Object.values(tile.states||{})])if(id)images[id]=assets[id]
  }
  const payload={name,layout,tiles:page,images}
  const checksum=await checksum14(payload,[])
@@ -1617,6 +1622,12 @@ $('pageFile17').onchange=async e=>{
  const ids=new Map()
  for(const tile of page){
   tile.target=0
+  for(const key of Object.keys(tile.states||{})){
+   const old=tile.states[key]
+   if(!Object.hasOwn(images,old))throw Error('Missing icon state')
+   if(!ids.has(old)){const id=crypto.randomUUID().replaceAll('-','');ids.set(old,id);design.assets[id]=images[old]}
+   tile.states[key]=ids.get(old)
+  }
   if(!tile.image)continue
   if(!Object.hasOwn(images,tile.image)||!/^data:image[/](png|jpeg|gif);base64,/.test(images[tile.image]))throw Error('Missing tile image')
   if(!ids.has(tile.image)){
@@ -1853,6 +1864,7 @@ $('assign13').onclick=()=>{
  macros()
  }
  row()[chosen]=name;t.kind='Action';t.label='';t.icon=group?'▦':name.slice(0,2);t.image='';t.double='';t.hold=''
+ delete t.states;t.channel=''
  if(!group&&picked13[0].icon){
  const id=crypto.randomUUID().replaceAll('-','');d.assets[id]=picked13[0].icon;t.image=id
  }
@@ -2136,4 +2148,6 @@ function saved22(tray,find){
  }
  if(!tray.childElementCount)tray.textContent=find?'No matches':'Save your first icon above.'
 }
-</script></html>
+</script>
+<!-- productivity -->
+</html>
