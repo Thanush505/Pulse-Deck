@@ -1,0 +1,7 @@
+06a190b8e688789cd1a4933ff08959ca46ba55795a128dc9460908dc215fd473  PulseDeck-2.6.2-Guide.txt
+aa3540232cfa1e8b4474925d6af15f043d94e148742afac067fd31e7cb9ca694  PulseDeck-2.6.2-Offline.html
+adcb0f962f18a05039782fedd41caf8150fa96260ebf27ee430f3ddf69adb8be  PulseDeck-2.6.2-Repair.zip
+01fd5a8c597a305d578a06157b96baa211be3cd3f78e3b91aab284708fc43d4d  PulseDeck-2.6.2-Setup.exe
+9ff1f406a8d4e86725a3d16e4c371ff4a3878330f7d22b77f1ad95c66bdb47ed  PulseDeck-2.6.2-Windows.zip
+b7cf6bd6fed7985127c6aaa68bcccbed7f5857715f7fba85f8bac5e0e7b060fb  PulseDeck-2.6.2-release.json
+72396ce2cdcb447cb7cfcfaab2221a8e90b7aa5a014abbeead7df0dc824bd5b9  PulseDeck-2.6.2.apk
