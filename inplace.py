@@ -110,10 +110,10 @@ def install():
     repair = len(sys.argv)==1
     if repair:
         folder = Path(__file__).resolve().parent
-        version = '2.6.1'
-        if VERSION not in ('2.5.2','2.6'):
-            raise ValueError('This repair supports only Pulse Deck 2.5.2 and 2.6.')
-        digest = verify((folder/'manifest.json').read_bytes(),version)['PulseDeck-2.6.1-Windows.zip']
+        version = '2.6.2'
+        if VERSION not in ('2.5.2','2.6','2.6.1'):
+            raise ValueError('This repair supports only Pulse Deck 2.5.2, 2.6 and 2.6.1.')
+        digest = verify((folder/'manifest.json').read_bytes(),version)['PulseDeck-2.6.2-Windows.zip']
         mode = 'wifi'
     else:
         location,digest,version,mode,pid = sys.argv[1:]

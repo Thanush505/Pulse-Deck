@@ -144,6 +144,8 @@ final class Panel {
             if(image!=null){
                 b.setCompoundDrawablesWithIntrinsicBounds(null,image,null,null);
                 b.setPadding(0,host.dp(8),0,0);
+            }else if(kind.equals("Action")&&Prism.decorate(host,b,t,action,surface)){
+                b.setText(title);
             }else b.setText((kind.equals("Folder")?"▦ →":t.optString("icon","✦"))+"\n"+title);
         }else if(kind.equals("Tasks")||kind.equals("Calendar")||kind.equals("Pomodoro")){
             meters.add(()->b.setText(Planner.caption(host,kind,title)));

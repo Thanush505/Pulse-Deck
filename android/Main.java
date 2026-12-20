@@ -79,7 +79,9 @@ public class Main extends Activity {
     Button up;
     LinearLayout audioCard;
     Panel dashboard=new Panel(this);
-    TextView status,stats,volume;
+    TextView status,pageIndex,volume;
+    HorizontalScrollView pageStrip;
+    final Prism.Readout[] meters=new Prism.Readout[3];
     Button work,writing,auto;
     SeekBar slider;
     Dial dial;
@@ -94,7 +96,7 @@ public class Main extends Activity {
     JSONObject state;
     boolean busy,visible,automatic,tracking,scanning;
     int profile,revision=-1,shown=-1;
-    int dialColor=0xffcffb78,lime=0xff72e6c6,ink=0xff0e121b,panel=0xff242d40;
+    int dialColor=0xffcffb78,lime=0xff65f3de,ink=0xff090f1d,panel=0xff1a263e;
     int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
     LinearLayout box(int orientation){
         LinearLayout l=new LinearLayout(this);l.setOrientation(orientation);l.setGravity(Gravity.CENTER);return l;
@@ -126,7 +128,11 @@ public class Main extends Activity {
         card.addView(section(title),-1,-2);return card;
     }
     void paint(Button b,int color){
-        b.setBackground(surfaceColor(color,14));
+        GradientDrawable fill=surfaceColor(color,14);
+        fill.setOrientation(GradientDrawable.Orientation.TL_BR);
+        if(color==panel)fill.setColors(new int[]{0xff20334e,0xff151e33});
+        if(color==lime)fill.setColors(new int[]{0xff78fbd3,0xff5bd9f8});
+        b.setBackground(fill);
         b.setTextColor(Color.luminance(color)>.42?ink:Color.WHITE);
     }
     Button button(String s,Runnable fn){
@@ -170,7 +176,7 @@ public class Main extends Activity {
     void home(String msg){
         trail.clear();stage=false;Console.screen(this,false);
         if(link!=null){Settings.stop(this);pendingPage=-1;}stopSearch();retries=0;retryAt=0;stopCamera();dashboard.clear();dashboard=new Panel(this);revision=-1;link=null;busy=false;tracking=false;state=null;shown=-1;profile=0;automatic=false;page();
-        LinearLayout hero=row();
+        LinearLayout hero=new Prism.Ribbon(this);
         ImageView mark=new ImageView(this);mark.setImageResource(R.drawable.icon);
         hero.addView(mark,dp(40),dp(40));
         TextView logo=text("  Pulse Deck",27);logo.setTypeface(Typeface.DEFAULT_BOLD);hero.addView(logo);
@@ -217,16 +223,22 @@ public class Main extends Activity {
         });add(top,status,2,56);Button settings=button("⚙",()->Settings.show(this));
         settings.setTextSize(20);settings.setContentDescription("Settings");add(top,settings,1,48);
 
-        LinearLayout context=row();
+        LinearLayout context=new Prism.Ribbon(this);
+        pageIndex=text("",12);pageIndex.setTypeface(Typeface.MONOSPACE);
+        context.addView(pageIndex,dp(42),dp(48));
         up=button("← Back",()->goUp());add(context,up,2,44);up.setVisibility(View.GONE);
-        headline=text("Connecting",22);headline.setGravity(Gravity.CENTER_VERTICAL);headline.setTypeface(Typeface.DEFAULT_BOLD);add(context,headline,5,48);
-        add(context,button("Present",()->new Presenter(this)),2,44);
+        headline=text("Connecting",22);headline.setGravity(Gravity.CENTER_VERTICAL);headline.setTypeface(Typeface.DEFAULT_BOLD);headline.setSingleLine();headline.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        headline.setPadding(dp(6),0,0,0);add(context,headline,5,48);
+        context.addView(button("Present",()->new Presenter(this)),dp(84),dp(44));
         quick=row();Shortcuts.bar(this);
-        LinearLayout nav=row();
+        LinearLayout nav=box(0);
         work=button("Work",()->choose(0));writing=button("Writing",()->choose(1));auto=button("Auto",()->{trail.clear();automatic=!automatic;refresh();});
-        for(Button b:new Button[]{work,writing,auto})add(nav,b,1,48);
-        HorizontalScrollView strip=new HorizontalScrollView(this);
-        more=box(0);strip.addView(more);root.addView(strip,-1,-2);
+        for(Button b:new Button[]{work,writing,auto}){
+            LinearLayout.LayoutParams tab=new LinearLayout.LayoutParams(dp(90),dp(48));
+            tab.setMargins(dp(4),dp(4),dp(4),dp(4));nav.addView(b,tab);
+        }
+        HorizontalScrollView strip=pageStrip=new HorizontalScrollView(this);
+        more=box(0);nav.addView(more,-2,-2);strip.setFillViewport(true);strip.addView(nav);root.addView(strip,-1,-2);
         stageBar=row();stageBar.setVisibility(View.GONE);
         add(stageBar,button("‹",()->turn(-1)),1,42);
         stageName=text("",15);stageName.setTypeface(Typeface.DEFAULT_BOLD);add(stageBar,stageName,4,42);
@@ -240,7 +252,13 @@ public class Main extends Activity {
         volume=text("—",18);volume.setTypeface(Typeface.DEFAULT_BOLD);add(sound,volume,2,56);
         add(sound,button("Mute",()->run("Mute")),2,50);add(sound,button("Mixer",this::mixer),2,50);
         slider=new SeekBar(this);slider.setMax(100);audioCard.addView(slider,-1,dp(46));slider.setOnSeekBarChangeListener(listener(null));
-        stats=text("",14);stats.setOnClickListener(v->Insights.show(this,"CPU"));root.addView(stats);run("state");
+        LinearLayout readings=row();
+        String[] labels={"CPU","RAM","GPU"};
+        for(int i=0;i<3;i++){
+            meters[i]=new Prism.Readout(this,labels[i],Prism.hues[i]);
+            add(readings,meters[i],1,48);
+        }
+        run("state");
     }
     void disconnect(){
         Link old=link;home("Disconnected. Scan again to reconnect.");
@@ -298,7 +316,7 @@ public class Main extends Activity {
                         dashboard.images=media.optJSONObject("assets");
                     }
                     samples++;totalMs+=ms;peakMs=Math.max(peakMs,ms);
-                    if(state==null&&!"2.6.1".equals(response.optString("version")))
+                    if(state==null&&!"2.6.2".equals(response.optString("version")))
                         Toast.makeText(this,"PC and Android versions differ. Update both to the same release.",Toast.LENGTH_LONG).show();
                     state=response;dashboard.sample(response);refresh();
                     if(response.has("notice"))Toast.makeText(this,response.optString("notice"),Toast.LENGTH_LONG).show();
@@ -360,6 +378,7 @@ public class Main extends Activity {
             if(revision!=state.getInt("revision"))trail.clear();
             up.setVisibility(trail.isEmpty()?View.GONE:View.VISIBLE);
             headline.setText(pages.getString(profile));
+            pageIndex.setText((profile+1)+"/"+pages.length());
             String context=automatic?" · "+state.optString("autoReason","Auto"):"";
             headline.setContentDescription(pages.getString(profile)+context);
             stageName.setText(pages.getString(profile)+context+"   ·   "+(profile+1)+"/"+pages.length()+"   ·   "+link.route());
@@ -373,7 +392,20 @@ public class Main extends Activity {
                 JSONArray styles=design.getJSONArray("tiles").getJSONArray(profile);
                 boolean light="Light".equals(design.optString("theme"));
                 theme(root,light);
-                audioCard.setBackground(surfaceColor(light?0xf5f1f5fa:0xed181e2b,20));
+                pageIndex.setTextColor(lime);headline.setTextColor(Color.WHITE);
+                for(Prism.Readout readout:meters)readout.setTextColor(Color.WHITE);
+                final View current=profile==0?work:profile==1?writing:more.getChildAt(profile-2);
+                if(current!=null&&!stage)current.post(()->{
+                    if(!current.isAttachedToWindow())return;
+                    Rect bounds=new Rect();
+                    current.getDrawingRect(bounds);
+                    pageStrip.offsetDescendantRectToMyCoords(current,bounds);
+                    int x=Math.max(0,bounds.centerX()-pageStrip.getWidth()/2);
+                    if(motion())pageStrip.smoothScrollTo(x,0);else pageStrip.scrollTo(x,0);
+                });
+                GradientDrawable audio=surfaceColor(light?0xf5f1f5fa:0xed181e2b,20);
+                if(!light)audio.setColors(new int[]{0xfa192942,0xf611192c});
+                audioCard.setBackground(audio);
                 android.content.res.ColorStateList tint=android.content.res.ColorStateList.valueOf(dialColor);
                 slider.setProgressTintList(tint);slider.setThumbTintList(tint);
                 slider.setContentDescription("Master volume");
@@ -409,7 +441,9 @@ public class Main extends Activity {
                 volume.setText(state.isNull("volume")?"—":state.optBoolean("muted")?"Muted":level+"%");
             }
             JSONObject m=state.getJSONObject("metrics");
-            stats.setText("CPU "+m.getInt("cpu")+"%    ·    RAM "+m.getInt("ram")+"%    ·    GPU "+(m.isNull("gpu")?"—":m.getInt("gpu")+"%"));
+            meters[0].update(m.optInt("cpu",-1));
+            meters[1].update(m.optInt("ram",-1));
+            meters[2].update(m.optInt("gpu",-1));
             renderWarning=false;
         }catch(Exception e){
             // A failed view update is independent of pairing. Retry with a full snapshot.
@@ -489,7 +523,15 @@ public class Main extends Activity {
         Dial(){super(Main.this);setContentDescription("Master volume");}
         protected void onDraw(Canvas c){
             float x=getWidth()/2f,y=getHeight()/2f,r=Math.min(x,y)-dp(7);
-            p.setStrokeWidth(dp(7));p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeWidth(dp(1));
+            c.save();c.rotate(135,x,y);
+            for(int i=0;i<=20;i++){
+                p.setColor(i*5<=level?dialColor:0xff69798e);
+                c.drawLine(x+r-dp(6),y,x+r-dp(i%5==0?11:8),y,p);
+                c.rotate(13.5f,x,y);
+            }
+            c.restore();p.setStrokeWidth(dp(5));
             p.setColor(0xff44464b);c.drawArc(x-r,y-r,x+r,y+r,135,270,false,p);
             p.setColor(dialColor);c.drawArc(x-r,y-r,x+r,y+r,135,level*2.7f,false,p);
         }

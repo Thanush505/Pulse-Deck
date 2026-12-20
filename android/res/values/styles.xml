@@ -1,9 +1,9 @@
 <resources>
     <style name="PulseTheme" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:colorAccent">#72E6C6</item>
-        <item name="android:colorBackground">#0E121B</item>
-        <item name="android:windowBackground">#0E121B</item>
-        <item name="android:statusBarColor">#0E121B</item>
-        <item name="android:navigationBarColor">#0E121B</item>
+        <item name="android:colorAccent">#65F3DE</item>
+        <item name="android:colorBackground">#090F1D</item>
+        <item name="android:windowBackground">#090F1D</item>
+        <item name="android:statusBarColor">#090F1D</item>
+        <item name="android:navigationBarColor">#090F1D</item>
     </style>
 </resources>

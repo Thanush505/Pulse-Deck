@@ -1,7 +1,7 @@
 Unicode True
 Icon "bundle\PulseDeck.ico"
 UninstallIcon "bundle\PulseDeck.ico"
-Name "Pulse Deck 2.6.1"
+Name "Pulse Deck 2.6.2"
 OutFile "PulseDeck-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Pulse Deck"
 RequestExecutionLevel user
@@ -24,7 +24,7 @@ Section "Pulse Deck"
  CreateShortcut "$SMPROGRAMS\Pulse Deck\Instructions.lnk" "$INSTDIR\README.txt" "" "$INSTDIR\PulseDeck.ico"
  CreateShortcut "$SMPROGRAMS\Pulse Deck\Uninstall.lnk" "$INSTDIR\Uninstall.exe" "" "$INSTDIR\PulseDeck.ico"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseDeck" "DisplayIcon" "$INSTDIR\PulseDeck.exe"
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseDeck" "DisplayName" "Pulse Deck 2.6.1"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseDeck" "DisplayName" "Pulse Deck 2.6.2"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseDeck" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  Exec '"$INSTDIR\PulseDeck.exe"'
 SectionEnd

@@ -13,7 +13,7 @@ if not exist "%~dp0update.zip" (
   exit /b 1
 )
 echo Save your dashboard, then quit Pulse Deck from the Windows tray.
-echo This will update Pulse Deck 2.5.2 or 2.6 in place and reopen it.
+echo This will update Pulse Deck 2.5.2, 2.6 or 2.6.1 in place and reopen it.
 echo Keep the contents of this folder together. Press Ctrl+C to cancel.
 pause
 cd /d "%PD%"

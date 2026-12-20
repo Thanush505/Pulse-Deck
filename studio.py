@@ -126,7 +126,7 @@ class Studio:
                 if self.current_pin!=self.service.backend.pin:
                     self.refresh_codes()
                 self.service.changed.set() if payload['devices'].get('op','list')!='list' else None
-                return web.json_response(dict(result,mode=self.service.mode,version='2.6.1',
+                return web.json_response(dict(result,mode=self.service.mode,version='2.6.2',
                     bridge=self.service.bridge.status if self.service.bridge else 'Off',
                     streams=len(self.service.clients),addresses=self.addresses,
                     fingerprint=self.fingerprint),headers={'Cache-Control':'no-store'})
